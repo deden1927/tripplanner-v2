@@ -3,6 +3,7 @@ import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { z } from 'zod';
+import { sql } from 'kysely';
 import { createDatabase, initialize } from './db.js';
 import { configuration } from './config.js';
 import { localDefaults, localProfile, ProviderChoice, providerError } from './ai-config.js';
@@ -30,7 +31,20 @@ if (
 )
   throw new Error('V2_SEPARATE_LOOPBACK_DATABASE_REQUIRED');
 const db = createDatabase(dbUrl);
-await initialize(db, coreRoot);
+try {
+  await initialize(db, coreRoot);
+} catch (error) {
+  if (!hosting) throw error;
+  // Hosted PostgreSQL versions vary; put the version next to the failure for diagnosis.
+  const version = await sql<{ server_version: string }>`show server_version`
+    .execute(db)
+    .then((r) => r.rows[0]?.server_version ?? 'unknown')
+    .catch(() => 'unknown');
+  throw new Error(
+    `DATABASE_INIT_FAILED (PostgreSQL ${version}): ${error instanceof Error ? error.message : String(error)}`,
+    { cause: error },
+  );
+}
 const service = new ResearchService(
   db,
   coreRoot,

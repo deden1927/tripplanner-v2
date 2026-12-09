@@ -39,7 +39,7 @@ CREATE INDEX v2_review_trial ON v2_observations(trial_id);
   ])
     await sql
       .raw(
-        `CREATE TRIGGER immutable_v2 BEFORE UPDATE OR DELETE ON ${table} FOR EACH ROW EXECUTE FUNCTION m3_immutable()`,
+        `CREATE TRIGGER immutable_v2 BEFORE UPDATE OR DELETE ON ${table} FOR EACH ROW EXECUTE PROCEDURE m3_immutable()`,
       )
       .execute(db);
 }

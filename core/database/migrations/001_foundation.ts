@@ -94,7 +94,7 @@ export async function up(db: Kysely<unknown>): Promise<void> {
   ]) {
     await sql
       .raw(
-        `CREATE TRIGGER immutable_foundation BEFORE UPDATE OR DELETE ON ${table} FOR EACH ROW EXECUTE FUNCTION reject_foundation_mutation()`,
+        `CREATE TRIGGER immutable_foundation BEFORE UPDATE OR DELETE ON ${table} FOR EACH ROW EXECUTE PROCEDURE reject_foundation_mutation()`,
       )
       .execute(db);
   }
