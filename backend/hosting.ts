@@ -7,11 +7,19 @@ import { z } from 'zod';
 // Local development keeps the loopback-only supervisor + Vite proxy path.
 export function hostingSettings(raw: Record<string, string | undefined> = process.env) {
   if (raw.HOSTING_MODE !== 'true') return null;
+  // Tolerate common .env slips (spaces, quotes, trailing slash) instead of failing startup.
+  const publicOrigin = (raw.PUBLIC_ORIGIN ?? '')
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .replace(/\/+$/, '');
+  if (!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(publicOrigin))
+    throw new Error(
+      `PUBLIC_ORIGIN_MUST_BE_HTTPS_ORIGIN: terbaca ${JSON.stringify(raw.PUBLIC_ORIGIN ?? null)}; ` +
+        'contoh yang benar: https://trip.domainmu.com',
+    );
   const env = z
     .object({
-      PUBLIC_ORIGIN: z
-        .string()
-        .regex(/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i, 'PUBLIC_ORIGIN_MUST_BE_HTTPS_ORIGIN'),
+      PUBLIC_ORIGIN: z.string(),
       DATABASE_URL: z.string().regex(/^postgres(?:ql)?:\/\//, 'DATABASE_URL_REQUIRED'),
       HOSTING_SECRET: z.string().min(32, 'HOSTING_SECRET_TOO_SHORT'),
       PORT: z.coerce.number().int().min(1).max(65535).default(3000),
@@ -20,7 +28,7 @@ export function hostingSettings(raw: Record<string, string | undefined> = proces
     })
     .parse(raw);
   return {
-    publicOrigin: env.PUBLIC_ORIGIN.toLowerCase(),
+    publicOrigin: publicOrigin.toLowerCase(),
     port: env.PORT,
     host: env.HOST,
     webDir: resolve(env.WEB_DIR),
