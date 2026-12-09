@@ -1,0 +1,85 @@
+{
+  "scope": "M1_M2_SOFTWARE_QA_ONLY",
+  "real_participant_data": false,
+  "vitest": {
+    "total": 122,
+    "passed": 122,
+    "failed": 0
+  },
+  "playwright": {
+    "startTime": "2026-11-18T05:10:04.190Z",
+    "duration": 6530.349,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "browser_versions": [
+    "157.0.8103.79"
+  ],
+  "records": [
+    {
+      "name": "typecheck",
+      "command": "node node_modules/typescript/bin/tsc --noEmit",
+      "started_at_utc": "2026-11-18T05:09:53.500Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "lint",
+      "command": "node node_modules/eslint/bin/eslint.js apps packages database scripts tests *.ts",
+      "started_at_utc": "2026-11-18T05:09:55.162Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "format",
+      "command": "node node_modules/prettier/bin/prettier.cjs --check apps packages database scripts tests *.json *.ts *.mjs .prettierrc.json",
+      "started_at_utc": "2026-11-18T05:09:56.257Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "build",
+      "command": "node --import tsx scripts/build.ts",
+      "started_at_utc": "2026-11-18T05:09:56.805Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "json-schema",
+      "command": "node --import tsx scripts/generate-schemas.ts",
+      "started_at_utc": "2026-11-18T05:09:57.296Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "manifest",
+      "command": "node --import tsx scripts/generate-manifest.ts",
+      "started_at_utc": "2026-11-18T05:09:57.481Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "scenario-consistency",
+      "command": "node --import tsx scripts/check-scenarios.ts",
+      "started_at_utc": "2026-11-18T05:09:57.699Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "unit-and-integration",
+      "command": "node node_modules/vitest/vitest.mjs run",
+      "started_at_utc": "2026-11-18T05:09:58.005Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "browser-smoke",
+      "command": "node node_modules/playwright/cli.js test",
+      "started_at_utc": "2026-11-18T05:10:03.875Z",
+      "exit_code": 0,
+      "status": "PASS"
+    }
+  ]
+}

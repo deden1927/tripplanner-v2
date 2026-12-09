@@ -1,0 +1,553 @@
+{
+  "scope": "M1_M4_LOCAL_SYNTHETIC_SOFTWARE_QA_ONLY",
+  "classification": "PASS_LOCAL_PROTOTYPE_ONLY",
+  "real_device_test": "NOT_RUN",
+  "actual_lan_phone_test": "NOT_RUN",
+  "main_study_enabled": false,
+  "verification_started_at_utc": "2026-11-18T07:57:06.167Z",
+  "baseline": {
+    "vitest": 169,
+    "playwright": 5
+  },
+  "counts": {
+    "vitest": 191,
+    "regression": 169,
+    "m4": 22,
+    "foundation_browser": 5,
+    "m4_browser": 15
+  },
+  "checks": [
+    {
+      "name": "typecheck",
+      "command": "node node_modules/typescript/bin/tsc --noEmit",
+      "started_at_utc": "2026-11-18T07:56:59.338Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "lint",
+      "command": "node node_modules/eslint/bin/eslint.js apps packages database scripts tests *.ts",
+      "started_at_utc": "2026-11-18T07:57:02.092Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "format",
+      "command": "node node_modules/prettier/bin/prettier.cjs --check apps packages database scripts tests *.json *.ts *.mjs .prettierrc.json",
+      "started_at_utc": "2026-11-18T07:57:03.654Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "build",
+      "command": "node --import tsx scripts/build.ts",
+      "started_at_utc": "2026-11-18T07:57:04.681Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "json-schema",
+      "command": "node --import tsx scripts/generate-schemas.ts",
+      "started_at_utc": "2026-11-18T07:57:05.252Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "manifest",
+      "command": "node --import tsx scripts/generate-manifest.ts",
+      "started_at_utc": "2026-11-18T07:57:05.444Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "scenario-consistency",
+      "command": "node --import tsx scripts/check-scenarios.ts",
+      "started_at_utc": "2026-11-18T07:57:05.662Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "unit-and-integration",
+      "command": "node node_modules/vitest/vitest.mjs run",
+      "started_at_utc": "2026-11-18T07:57:05.928Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "browser-smoke",
+      "command": "node node_modules/playwright/cli.js test",
+      "started_at_utc": "2026-11-18T07:57:54.374Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "local-m4-e2e",
+      "command": "node node_modules/playwright/cli.js test --config playwright.m4.config.ts",
+      "started_at_utc": "2026-11-18T07:58:01.808Z",
+      "exit_code": 0,
+      "status": "PASS"
+    }
+  ],
+  "m4_assertions": [
+    {
+      "ancestorTitles": [
+        "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY"
+      ],
+      "fullName": "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY M4-A01 additive 003 migration and isolated QA marker; historical 001/002 unchanged",
+      "status": "passed",
+      "title": "M4-A01 additive 003 migration and isolated QA marker; historical 001/002 unchanged",
+      "duration": 15.99120000000039,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/treatments.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY"
+      ],
+      "fullName": "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY M4-F01 mode A gets identical public facts and independent version, exact first-period assignment",
+      "status": "passed",
+      "title": "M4-F01 mode A gets identical public facts and independent version, exact first-period assignment",
+      "duration": 780.9360999999999,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/treatments.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY"
+      ],
+      "fullName": "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY M4-F01 mode B gets identical public facts and independent version, exact first-period assignment",
+      "status": "passed",
+      "title": "M4-F01 mode B gets identical public facts and independent version, exact first-period assignment",
+      "duration": 762.0141000000003,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/treatments.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY"
+      ],
+      "fullName": "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY M4-F01 mode C gets identical public facts and independent version, exact first-period assignment",
+      "status": "passed",
+      "title": "M4-F01 mode C gets identical public facts and independent version, exact first-period assignment",
+      "duration": 551.7630999999992,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/treatments.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY"
+      ],
+      "fullName": "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY M4-C01 manual A persists edits through M3; A cannot request suggestions or agent actions",
+      "status": "passed",
+      "title": "M4-C01 manual A persists edits through M3; A cannot request suggestions or agent actions",
+      "duration": 525.7275,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/treatments.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY"
+      ],
+      "fullName": "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY M4-D01 B recommendation is delayed/versioned/stable; reject cannot change plan and no scheduler execution",
+      "status": "passed",
+      "title": "M4-D01 B recommendation is delayed/versioned/stable; reject cannot change plan and no scheduler execution",
+      "duration": 557.7615000000005,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/treatments.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY"
+      ],
+      "fullName": "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY M4-D02 B explicit human accept commits one revision/event/receipt; stale suggestion cannot apply",
+      "status": "passed",
+      "title": "M4-D02 B explicit human accept commits one revision/event/receipt; stale suggestion cannot apply",
+      "duration": 524.9733000000006,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/treatments.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY"
+      ],
+      "fullName": "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY M4-E01 C server commits AGENT action and feed, pause holds next boundary; resume explicit; takeover permanent",
+      "status": "passed",
+      "title": "M4-E01 C server commits AGENT action and feed, pause holds next boundary; resume explicit; takeover permanent",
+      "duration": 914.9134000000004,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/treatments.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY"
+      ],
+      "fullName": "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY M4-E02 human correction requires pause; resumed policy preserves the corrected choice",
+      "status": "passed",
+      "title": "M4-E02 human correction requires pause; resumed policy preserves the corrected choice",
+      "duration": 704.3454000000002,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/treatments.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY"
+      ],
+      "fullName": "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY M4-H01 real concurrent agent step versus pause cannot commit after pause receipt",
+      "status": "passed",
+      "title": "M4-H01 real concurrent agent step versus pause cannot commit after pause receipt",
+      "duration": 618.1990000000005,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/treatments.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY"
+      ],
+      "fullName": "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY M4-H02 real concurrent agent step versus takeover revokes all later mutation authority",
+      "status": "passed",
+      "title": "M4-H02 real concurrent agent step versus takeover revokes all later mutation authority",
+      "duration": 652.4509999999991,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/treatments.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY"
+      ],
+      "fullName": "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY M4-H03 agent action versus HUMAN edit serializes; active edit rejected, paused edit retained",
+      "status": "passed",
+      "title": "M4-H03 agent action versus HUMAN edit serializes; active edit rejected, paused edit retained",
+      "duration": 706.4444999999996,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/treatments.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY"
+      ],
+      "fullName": "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY M4-H04 agent versus human final closes one immutable snapshot and can never auto-finalize",
+      "status": "passed",
+      "title": "M4-H04 agent versus human final closes one immutable snapshot and can never auto-finalize",
+      "duration": 705.8420999999998,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/treatments.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY"
+      ],
+      "fullName": "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY M4-H05 agent versus timeout closes only SYSTEM timeout and no HUMAN final",
+      "status": "passed",
+      "title": "M4-H05 agent versus timeout closes only SYSTEM timeout and no HUMAN final",
+      "duration": 521.5380999999998,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/treatments.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY"
+      ],
+      "fullName": "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY M4-G01 document recovery/restart/visibility expiry pauses and never silently resumes or extends deadline",
+      "status": "passed",
+      "title": "M4-G01 document recovery/restart/visibility expiry pauses and never silently resumes or extends deadline",
+      "duration": 591.1309999999994,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/treatments.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY"
+      ],
+      "fullName": "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY M4-G02 original chain replay and terminal inspector only; no pre-final validator leakage",
+      "status": "passed",
+      "title": "M4-G02 original chain replay and terminal inspector only; no pre-final validator leakage",
+      "duration": 286.79030000000057,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/treatments.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY"
+      ],
+      "fullName": "M4 real PostgreSQL treatment integration — SYNTHETIC QA ONLY M4-J01 authenticated proxy-only QA routes, HTTP-only cookies, no tokens in JSON or LAN admin exposure",
+      "status": "passed",
+      "title": "M4-J01 authenticated proxy-only QA routes, HTTP-only cookies, no tokens in JSON or LAN admin exposure",
+      "duration": 260.16139999999905,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/treatments.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 deterministic public-fact policy and local network configuration"
+      ],
+      "fullName": "M4 deterministic public-fact policy and local network configuration M4-F02 S1: equivalent B/C states yield same policy key and delta; empty-plan trajectory independently passes all five",
+      "status": "passed",
+      "title": "M4-F02 S1: equivalent B/C states yield same policy key and delta; empty-plan trajectory independently passes all five",
+      "duration": 29.547799999999995,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "unit/local-policy.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 deterministic public-fact policy and local network configuration"
+      ],
+      "fullName": "M4 deterministic public-fact policy and local network configuration M4-F02 S2: equivalent B/C states yield same policy key and delta; empty-plan trajectory independently passes all five",
+      "status": "passed",
+      "title": "M4-F02 S2: equivalent B/C states yield same policy key and delta; empty-plan trajectory independently passes all five",
+      "duration": 10.656800000000004,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "unit/local-policy.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 deterministic public-fact policy and local network configuration"
+      ],
+      "fullName": "M4 deterministic public-fact policy and local network configuration M4-F02 S3: equivalent B/C states yield same policy key and delta; empty-plan trajectory independently passes all five",
+      "status": "passed",
+      "title": "M4-F02 S3: equivalent B/C states yield same policy key and delta; empty-plan trajectory independently passes all five",
+      "duration": 7.533900000000017,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "unit/local-policy.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 deterministic public-fact policy and local network configuration"
+      ],
+      "fullName": "M4 deterministic public-fact policy and local network configuration M4-F03 policy source has no validator, private solution, external API or random dependency",
+      "status": "passed",
+      "title": "M4-F03 policy source has no validator, private solution, external API or random dependency",
+      "duration": 0.931699999999978,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "unit/local-policy.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M4 deterministic public-fact policy and local network configuration"
+      ],
+      "fullName": "M4 deterministic public-fact policy and local network configuration M4-B01 default binding loopback and LAN requires explicit assigned private interface",
+      "status": "passed",
+      "title": "M4-B01 default binding loopback and LAN requires explicit assigned private interface",
+      "duration": 4.004099999999994,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "unit/local-policy.test.ts"
+    }
+  ],
+  "m4_browser_assertions": [
+    {
+      "title": "M4-UI-C02 full manual A workflow across every catalog category, budget and immutable verified first final",
+      "status": "PASS",
+      "duration_ms": 3979
+    },
+    {
+      "title": "M4-UI-G01 lost SAVE acknowledgment restores exact committed revision through receipt, not duplicate mutation",
+      "status": "PASS",
+      "duration_ms": 2437
+    },
+    {
+      "title": "M4-UI-G02 duplicate tab becomes read-only and cannot replace active writer",
+      "status": "PASS",
+      "duration_ms": 2355
+    },
+    {
+      "title": "M4-UI-G03 offline C visibility lease pauses server; reconnect and refresh never auto-resume",
+      "status": "PASS",
+      "duration_ms": 8173
+    },
+    {
+      "title": "M4-UI-G04 actual tracked stop/start of PostgreSQL, API and Vite preserves running committed state and deadline",
+      "status": "PASS",
+      "duration_ms": 6363
+    },
+    {
+      "title": "M4-UI-J01 same-origin requests, no private source access and protected anonymous launcher",
+      "status": "PASS",
+      "duration_ms": 638
+    },
+    {
+      "title": "M4-UI-360-A real API/DB flow, factual catalog, controls, human final and no overflow",
+      "status": "PASS",
+      "duration_ms": 3425
+    },
+    {
+      "title": "M4-UI-360-B real API/DB flow, factual catalog, controls, human final and no overflow",
+      "status": "PASS",
+      "duration_ms": 5828
+    },
+    {
+      "title": "M4-UI-360-C real API/DB flow, factual catalog, controls, human final and no overflow",
+      "status": "PASS",
+      "duration_ms": 5145
+    },
+    {
+      "title": "M4-UI-390-A real API/DB flow, factual catalog, controls, human final and no overflow",
+      "status": "PASS",
+      "duration_ms": 3288
+    },
+    {
+      "title": "M4-UI-390-B real API/DB flow, factual catalog, controls, human final and no overflow",
+      "status": "PASS",
+      "duration_ms": 6024
+    },
+    {
+      "title": "M4-UI-390-C real API/DB flow, factual catalog, controls, human final and no overflow",
+      "status": "PASS",
+      "duration_ms": 5115
+    },
+    {
+      "title": "M4-UI-430-A real API/DB flow, factual catalog, controls, human final and no overflow",
+      "status": "PASS",
+      "duration_ms": 2862
+    },
+    {
+      "title": "M4-UI-430-B real API/DB flow, factual catalog, controls, human final and no overflow",
+      "status": "PASS",
+      "duration_ms": 5560
+    },
+    {
+      "title": "M4-UI-430-C real API/DB flow, factual catalog, controls, human final and no overflow",
+      "status": "PASS",
+      "duration_ms": 5163
+    }
+  ],
+  "local": {
+    "phase": "READY",
+    "frontend_url": "http://127.0.0.1:5174/planner",
+    "api_url": "http://127.0.0.1:3002",
+    "database_host": "127.0.0.1",
+    "database_port": 55433,
+    "mode": "localhost",
+    "database": "connected",
+    "api_proxy": "PASS",
+    "main_study_enabled": false
+  },
+  "listeners": [
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 55433
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 5174
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 3002
+    }
+  ],
+  "preserved_source_count": 45,
+  "runtime_manifest_checksum": "36875d224ac3d1bc52331d7f79bca3add2a37d6fb803c235dadaae131c3fd81b",
+  "allocation_checksum": "ffb659290cd3895b88ed85a43272b5dccb77e2841555dd40cd972c57087d9746",
+  "files_created": [
+    "packages/shared-contracts/src/treatments.ts",
+    "packages/domain/src/trip-summary.ts",
+    "packages/session-runtime/src/local-policy.ts",
+    "packages/session-runtime/src/plan-store.ts",
+    "packages/session-runtime/src/treatments.ts",
+    "database/migrations/003_local_treatments.ts",
+    "database/treatment-tables.ts",
+    "apps/api/src/qa-routes.ts",
+    "apps/web/src/planner/client.ts",
+    "apps/web/src/planner/LocalPlanner.tsx",
+    "apps/web/src/planner/planner.css",
+    "scripts/local/config.ts",
+    "scripts/local/control.ts",
+    "scripts/local/supervisor.ts",
+    "scripts/local/start-local.ps1",
+    "scripts/local/stop-local.ps1",
+    "scripts/local/check-local.ps1",
+    "scripts/local/start-lan.ps1",
+    "scripts/m4-preserved-hashes.json",
+    "scripts/write-m4-reports.ts",
+    "tests/integration/treatments.test.ts",
+    "tests/unit/local-policy.test.ts",
+    "tests/fixtures/m4-web-server.ts",
+    "tests/e2e/m4.spec.ts",
+    "playwright.m4.config.ts",
+    "config/archive/phase3-runtime-manifest.json",
+    "config/local-runtime-m4.draft.json"
+  ],
+  "files_changed": [
+    ".env.example",
+    "README.md",
+    "package.json",
+    "playwright.config.ts",
+    "scripts/verify.ts",
+    "apps/web/vite.config.ts",
+    "apps/web/src/main.tsx",
+    "apps/api/src/environment.ts",
+    "apps/api/src/app.ts",
+    "database/client.ts",
+    "database/migrate.ts",
+    "database/runtime-tables.ts",
+    "packages/shared-contracts/src/runtime.ts",
+    "packages/session-runtime/src/runtime.ts",
+    "packages/session-runtime/src/resources.ts",
+    "packages/session-runtime/src/audit.ts"
+  ]
+}

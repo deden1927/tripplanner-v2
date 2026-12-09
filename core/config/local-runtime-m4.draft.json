@@ -1,0 +1,62 @@
+{
+  "content": {
+    "runtime_version": "runtime-m4-local-v1",
+    "local_treatments_enabled": true,
+    "local_policy": {
+      "version": "local-scripted-m4-v1",
+      "status": "DRAFT",
+      "source_type": "SCRIPTED",
+      "nominal_latency_ms": 1000,
+      "visibility_lease_ms": 5000,
+      "main_study_enabled": false
+    },
+    "status": "DRAFT",
+    "synthetic_only": true,
+    "main_study_enabled": false,
+    "parent_manifest_checksum": "3fa925313f2413688130f83c38422c243ab367f44b34dd7e307c7002e408bbc8",
+    "allocation_checksum": "ffb659290cd3895b88ed85a43272b5dccb77e2841555dd40cd972c57087d9746",
+    "policy": {
+      "policy_version": "deadline-draft-m3-v1",
+      "status": "DRAFT",
+      "researcher_approved": false,
+      "main_study_enabled": false,
+      "clock_basis": "POSTGRES_SERIALIZED_ADMISSION",
+      "interruption_clock": "CONTINUE",
+      "acceptance_boundary": "AT_OR_BEFORE",
+      "core_trial_ms": 900000,
+      "probe_trial_ms": 420000,
+      "writer_lease_ms": 15000,
+      "credential_ttl_ms": 86400000
+    },
+    "policy_checksum": "bf8e7f105e5ac2781b9e143c445a6ddfc4dc547675b07283f127038d619fb63f",
+    "source_hashes": {
+      "packages/session-runtime/src/runtime.ts": "b02cbc86785bd45f08cbc38b78fe552012aa2097982a673914bd642f096cddeb",
+      "packages/session-runtime/src/resources.ts": "431380ae6750101a778eaa0117432b444838cf71f0abf089cf73c8b63e213ccf",
+      "packages/session-runtime/src/allocation.ts": "9e94a3010d6ab1bab3bd7d33548db4b0466ecaea90c711511aeef2811d94554d",
+      "packages/session-runtime/src/audit.ts": "e80651817175cbe0b24d0bbb1d715fd94ac77972520fffc4360fe13ba0c2a16f",
+      "packages/shared-contracts/src/runtime.ts": "5dee9821bed04217a07f7fc35513641a45c1c8fe90ba05d6c0111f690b9774f3",
+      "database/migrations/002_experimental_runtime.ts": "bfabf543a5484c29060846b38849a9781ff5e7bd9e99fbf45c22208909223273",
+      "database/runtime-tables.ts": "07ee422962713b329cb89b0ead860e6a628bc12b807bfde6bd4e1277d6d7aa40",
+      "database/client.ts": "5f6d24110cc433df059c3d8d86d5b5a43cd39db80f22154ddeded3dd6536a48e",
+      "packages/validator/src/index.ts": "a811b9f5bb292ddc1ca9cc8b9260c2a84e7622cfa8f4a7ea22c1ef9d7fc45024",
+      "apps/api/src/runtime-routes.ts": "2f45420a852d6320d90b2d684edc6de89420eeeb7d8c6054cef967fc5a165e20",
+      "apps/api/src/app.ts": "4e914ad0caeaaf7e00d64068520b5a9139e73320991c2a38745f602ba0da622d",
+      "apps/api/src/environment.ts": "4e982229c64ed99d0b8a1f5d9430c1ddedbff488f9def089da68867a387fb9a7",
+      "package-lock.json": "0a6f0ef304521560168862bc237df1aecea5a96ffb5976d5c071171c9b118185",
+      "packages/session-runtime/src/plan-store.ts": "7700dda0a8c0377e7ff2ebdacdb94044ea1b4091c0645f6c34f0563feb27b477",
+      "packages/session-runtime/src/local-policy.ts": "e2f649aa924af86a68850b07672a1c3234c6abeffadea52f0137e832e2e80969",
+      "packages/session-runtime/src/treatments.ts": "948191ab6a4e63570f1d9a7b850c9a8da0d52d493e7594eea7deddc4cc875687",
+      "packages/shared-contracts/src/treatments.ts": "54f461c6f7c46034b08adeebd71721369bbfae3d9042e6ecbb214f8aa540c635",
+      "database/migrations/003_local_treatments.ts": "1c8a16a819bc936cc7e1b1394fa2fab0f9bdc121e1538d1f530c4a7ec82c664a",
+      "apps/api/src/qa-routes.ts": "cce8862a381d538abcda009d5470589694b0e4476e5ea1ac0c06a9c5574de2cd",
+      "apps/web/src/planner/LocalPlanner.tsx": "d539481e860cbbebab46ee1165870ac824561519b1971d7c53b4342e017c791c",
+      "apps/web/src/planner/client.ts": "fbc367b53d7e1713ec0c28f9c9893187e8d2a32f3d2cc2212d5b53c493ea395b",
+      "apps/web/src/planner/planner.css": "74efa65ce7df9f47dc0f36b91850756bd35a5061fd3f2e579f8d5d9012561153",
+      "apps/web/vite.config.ts": "822183c6c6c071b026eb7257116865d8ecbe8dbbae9c0211c6de7ee74e1f2338",
+      "packages/domain/src/trip-summary.ts": "ed12e9438833a490ee51c19be0f0c162ec060fbe86d5f186e8bc77d50a28018d",
+      "scripts/local/config.ts": "f97dcbde19f8c618983e1af7a4a21fbe8fb942b9a04bcad369d8fa5d030bbd95",
+      "scripts/local/supervisor.ts": "7e56c7c3c7fbd23c6a6203892952479fa91d68faa66a13a0efdeef2b2f9170d8"
+    }
+  },
+  "checksum": "36875d224ac3d1bc52331d7f79bca3add2a37d6fb803c235dadaae131c3fd81b"
+}
