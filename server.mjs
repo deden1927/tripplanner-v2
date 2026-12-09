@@ -119517,12 +119517,12 @@ var defaults = import_lib.default.defaults;
 var esm_default = import_lib.default;
 
 // core/database/client.ts
-function createDatabase(databaseUrl) {
+function createDatabase(databaseUrl, timeouts = {}) {
   const pool = new esm_default.Pool({
     connectionString: databaseUrl,
     max: 5,
-    connectionTimeoutMillis: 2e3,
-    query_timeout: 5e3
+    connectionTimeoutMillis: timeouts.connectMs ?? 2e3,
+    query_timeout: timeouts.queryMs ?? 5e3
   });
   pool.on("error", () => {
     console.error("POSTGRES_POOL_CONNECTION_LOST");
@@ -156279,9 +156279,10 @@ await writeFile3("config/runtime-public.json", JSON.stringify(config2.publicConf
 var dbUrl = hosting?.databaseUrl ?? process.env.DATABASE_URL ?? "";
 if (!hosting && !/^postgresql:\/\/[^@]+@127\.0\.0\.1:\d+\/tripplanner_v2_(?:dev|test)$/.test(dbUrl))
   throw new Error("V2_SEPARATE_LOOPBACK_DATABASE_REQUIRED");
-var db = createDatabase(dbUrl);
+var db = createDatabase(dbUrl, hosting ? { connectMs: 1e4, queryMs: 3e4 } : {});
+var initDb = hosting ? createDatabase(dbUrl, { connectMs: 1e4, queryMs: 12e4 }) : db;
 try {
-  await initialize(db, coreRoot);
+  await initialize(initDb, coreRoot);
 } catch (error62) {
   if (!hosting) throw error62;
   const version2 = await sql`show server_version`.execute(db).then((r3) => r3.rows[0]?.server_version ?? "unknown").catch(() => "unknown");
@@ -156289,6 +156290,8 @@ try {
     `DATABASE_INIT_FAILED (PostgreSQL ${version2}): ${error62 instanceof Error ? error62.message : String(error62)}`,
     { cause: error62 }
   );
+} finally {
+  if (initDb !== db) await initDb.destroy();
 }
 var service = new ResearchService(
   db,

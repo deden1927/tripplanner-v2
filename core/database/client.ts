@@ -52,12 +52,15 @@ export interface Database extends RuntimeTables, TreatmentTables, V2Tables {
   version_manifests: VersionManifestTable;
   validation_test_records: ValidationTestTable;
 }
-export function createDatabase(databaseUrl: string) {
+export function createDatabase(
+  databaseUrl: string,
+  timeouts: { connectMs?: number; queryMs?: number } = {},
+) {
   const pool = new pg.Pool({
     connectionString: databaseUrl,
     max: 5,
-    connectionTimeoutMillis: 2000,
-    query_timeout: 5000,
+    connectionTimeoutMillis: timeouts.connectMs ?? 2000,
+    query_timeout: timeouts.queryMs ?? 5000,
   });
   pool.on('error', () => {
     console.error('POSTGRES_POOL_CONNECTION_LOST');

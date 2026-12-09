@@ -37,11 +37,11 @@
       "contracts": "9b53bdfc71860c73ba187ea72a53dcf7973814943257937cf20fd3319c23539e",
       "public_contracts": "a256abc4287e160fe6304ba7e4e2c8be3dacd6de0a33bed19eb38a509d2340bf",
       "domain": "12f139733a6e48c3b60582dac85bed8a6a21df26a6b035095c5ba59855d72a38",
-      "database_migration": "a1337d484c392446c4023f0b44415c6e9f8efdef8cecdec02af33fb8a1876413"
+      "database_migration": "3154f429b3ab40d23983d007383d6c4acc3803617adb95886090020191def591"
     },
     "status": "draft",
     "approval_status": "UNAPPROVED",
     "main_study_enabled": false
   },
-  "checksum": "40a16f2749634a265c353bfab9d772d10928b5dd076b768951762e3063147bf8"
+  "checksum": "66ee62498d9e2b3a4c7332fdb2e83a591914e24cd45264d6550bc9614ca84fdf"
 }

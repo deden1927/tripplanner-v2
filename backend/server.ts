@@ -30,9 +30,12 @@ if (
   !/^postgresql:\/\/[^@]+@127\.0\.0\.1:\d+\/tripplanner_v2_(?:dev|test)$/.test(dbUrl)
 )
   throw new Error('V2_SEPARATE_LOOPBACK_DATABASE_REQUIRED');
-const db = createDatabase(dbUrl);
+// Shared hosting is slower than the local cluster, and a second app process may wait on the
+// migration lock while the first migrates, so hosting gets longer database timeouts.
+const db = createDatabase(dbUrl, hosting ? { connectMs: 10000, queryMs: 30000 } : {});
+const initDb = hosting ? createDatabase(dbUrl, { connectMs: 10000, queryMs: 120000 }) : db;
 try {
-  await initialize(db, coreRoot);
+  await initialize(initDb, coreRoot);
 } catch (error) {
   if (!hosting) throw error;
   // Hosted PostgreSQL versions vary; put the version next to the failure for diagnosis.
@@ -44,6 +47,8 @@ try {
     `DATABASE_INIT_FAILED (PostgreSQL ${version}): ${error instanceof Error ? error.message : String(error)}`,
     { cause: error },
   );
+} finally {
+  if (initDb !== db) await initDb.destroy();
 }
 const service = new ResearchService(
   db,
