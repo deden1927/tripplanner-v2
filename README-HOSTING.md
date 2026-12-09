@@ -1,9 +1,9 @@
-# Deploy TripPlanner V2 ke cPanel (Setup Node.js App)
+﻿# Deploy TripPlanner V2 ke cPanel (Setup Node.js App)
 
 Paket ini sudah berisi backend yang dibundel (`server.mjs`) dan frontend jadi (`web/`). **Tidak perlu `npm install` di server.**
 
 ## 1. Database PostgreSQL
-cPanel → **PostgreSQL Databases**:
+cPanel â†’ **PostgreSQL Databases**:
 1. Buat database, misalnya `tripplanner` (nama lengkapnya jadi `userCpanel_tripplanner`).
 2. Buat user dengan password kuat.
 3. Tambahkan user ke database dan beri **ALL PRIVILEGES**.
@@ -11,22 +11,20 @@ cPanel → **PostgreSQL Databases**:
 Tabel dibuat otomatis saat aplikasi pertama kali jalan.
 
 ## 2. Subdomain + HTTPS
-1. cPanel → **Domains/Subdomains**: buat subdomain, misalnya `trip.domainmu.com`.
-2. cPanel → **SSL/TLS Status**: pastikan subdomain punya sertifikat (AutoSSL/Let's Encrypt). HTTPS **wajib**.
+1. cPanel â†’ **Domains/Subdomains**: buat subdomain, misalnya `trip.domainmu.com`.
+2. cPanel â†’ **SSL/TLS Status**: pastikan subdomain punya sertifikat (AutoSSL/Let's Encrypt). HTTPS **wajib**.
 
 ## 3. Ambil kode dari GitHub (branch `hosting`)
-1. cPanel → **SSH Access → Manage SSH Keys → Generate a New Key** (tanpa passphrase), lalu **Authorize** key itu dan buka **View/Download** public key-nya.
-2. GitHub → repo → **Settings → Deploy keys → Add deploy key**: tempel public key, **jangan** centang "Allow write access".
-3. cPanel → **Git™ Version Control → Create**:
-   - Clone URL: `git@github.com:USERNAME/REPO.git` (format SSH, bukan https)
+1. cPanel â†’ **Gitâ„¢ Version Control â†’ Create**:
+   - Clone URL: `https://github.com/USERNAME/REPO.git` (repo publik, tanpa SSH key; untuk repo private perlu Deploy key + URL `git@github.com:...`)
    - Repository Path: `tripplanner` (folder **di luar `public_html`**, harus belum ada/kosong)
-4. Setelah clone, klik **Manage → Checked-Out Branch** → pilih **`hosting`** → Update.
+2. Setelah clone, klik **Manage â†’ Checked-Out Branch** â†’ pilih **`hosting`** â†’ Update.
 
    Alternatif tanpa Git: upload `tripplanner-hosting.zip` lewat File Manager ke `/home/userCpanel/tripplanner`, lalu Extract.
-5. Salin `.env.example` menjadi `.env`, lalu isi:
+3. Salin `.env.example` menjadi `.env`, lalu isi:
    - `PUBLIC_ORIGIN` = `https://trip.domainmu.com` (persis, tanpa `/` di akhir)
    - `DATABASE_URL` = `postgresql://USER:PASSWORD@localhost:5432/NAMA_DATABASE`
-     (karakter khusus di password harus di-encode: `@`→`%40`, `#`→`%23`, `/`→`%2F`, `:`→`%3A`)
+     (karakter khusus di password harus di-encode: `@`â†’`%40`, `#`â†’`%23`, `/`â†’`%2F`, `:`â†’`%3A`)
    - `HOSTING_SECRET` dan `JEROUTER_ENCRYPTION_KEY`: buat di PowerShell laptop:
      ```powershell
      -join ((48..57)+(97..122) | Get-Random -Count 40 | ForEach-Object {[char]$_})   # HOSTING_SECRET
@@ -35,7 +33,7 @@ Tabel dibuat otomatis saat aplikasi pertama kali jalan.
    **Simpan cadangan `.env`** di tempat aman. Tanpa `JEROUTER_ENCRYPTION_KEY` yang sama, kunci JE Router tersimpan tidak bisa dibuka; `HOSTING_SECRET` jangan diganti setelah ada peserta.
 
 ## 4. Setup Node.js App
-cPanel → **Setup Node.js App** → **Create Application**:
+cPanel â†’ **Setup Node.js App** â†’ **Create Application**:
 - Node.js version: **24.22.3**
 - Application mode: Production
 - Application root: `tripplanner`
@@ -46,7 +44,7 @@ Klik **Create**. **Jangan klik "Run NPM Install"**: semua dependensi sudah ada d
 Setiap kali `.env` diubah, klik **Restart**.
 
 ## 5. Cek
-- Buka `https://trip.domainmu.com/api/health` → harus `"ok":true`.
+- Buka `https://trip.domainmu.com/api/health` â†’ harus `"ok":true`.
 - Halaman peserta: `https://trip.domainmu.com`
 - Peneliti: `https://trip.domainmu.com/research`. Password ada di File Manager:
   `tripplanner/private-data/researcher-password.txt`.
@@ -56,6 +54,6 @@ Kalau error, lihat log di folder aplikasi (`stderr.log`) atau tombol log di Setu
 
 ## Penting
 - **Satu proses saja.** Status agen AI, kunci uji sementara, dan antrean pendaftaran disimpan di memori proses. Jika hosting menjalankan lebih dari satu instance Node untuk aplikasi ini, minta penyedia hosting membatasinya ke 1.
-- **Backup**: rutin backup database lewat cPanel → Backup / phpPgAdmin, plus `.env` dan `private-data/`.
-- **Update kode**: commit perubahan, jalankan `npm run deploy:hosting` di laptop, lalu cPanel → Git™ Version Control → **Manage → Pull or Deploy → Update from Remote**, lalu **Restart** di Setup Node.js App. `.env` dan `private-data/` tidak ada di Git, jadi tidak tertimpa.
+- **Backup**: rutin backup database lewat cPanel â†’ Backup / phpPgAdmin, plus `.env` dan `private-data/`.
+- **Update kode**: commit perubahan, jalankan `npm run deploy:hosting` di laptop, lalu cPanel â†’ Gitâ„¢ Version Control â†’ **Manage â†’ Pull or Deploy â†’ Update from Remote**, lalu **Restart** di Setup Node.js App. `.env` dan `private-data/` tidak ada di Git, jadi tidak tertimpa.
 - Data di server terpisah dari database di laptop; data lokal tidak ikut terupload.
