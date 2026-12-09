@@ -128,14 +128,14 @@ CREATE FUNCTION m3_guard_session() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
  IF ROW(NEW.assignment_id,NEW.participant_id,NEW.cohort_id,NEW.study_version_id,NEW.manifest_checksum,NEW.runtime_manifest_checksum) IS DISTINCT FROM ROW(OLD.assignment_id,OLD.participant_id,OLD.cohort_id,OLD.study_version_id,OLD.manifest_checksum,OLD.runtime_manifest_checksum) THEN RAISE EXCEPTION 'SESSION_ASSIGNMENT_IMMUTABLE'; END IF;
  IF OLD.stage IN ('COMPLETE','WITHDRAWN','CLOSED_TECHNICAL','CLOSED_NO_CONSENT','CLOSED_INELIGIBLE') AND NEW.stage<>OLD.stage THEN RAISE EXCEPTION 'SESSION_TERMINAL_IMMUTABLE'; END IF;
  RETURN NEW; END; $$;
-CREATE TRIGGER guard_session BEFORE UPDATE ON sessions FOR EACH ROW EXECUTE FUNCTION m3_guard_session();
+CREATE TRIGGER guard_session BEFORE UPDATE ON sessions FOR EACH ROW EXECUTE PROCEDURE m3_guard_session();
 CREATE FUNCTION m3_guard_trial() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
  IF ROW(NEW.session_id,NEW.participant_id,NEW.phase,NEW.period,NEW.mode,NEW.scenario_id,NEW.scenario_checksum,NEW.validator_version,NEW.study_version_id,NEW.manifest_checksum,NEW.runtime_manifest_checksum,NEW.scenario_version,NEW.app_version,NEW.ai_policy_version) IS DISTINCT FROM ROW(OLD.session_id,OLD.participant_id,OLD.phase,OLD.period,OLD.mode,OLD.scenario_id,OLD.scenario_checksum,OLD.validator_version,OLD.study_version_id,OLD.manifest_checksum,OLD.runtime_manifest_checksum,OLD.scenario_version,OLD.app_version,OLD.ai_policy_version) THEN RAISE EXCEPTION 'TRIAL_ASSIGNMENT_IMMUTABLE'; END IF;
  IF OLD.started_at IS NOT NULL AND ROW(NEW.started_at,NEW.deadline_at) IS DISTINCT FROM ROW(OLD.started_at,OLD.deadline_at) THEN RAISE EXCEPTION 'DEADLINE_IMMUTABLE'; END IF;
  IF NEW.status<>OLD.status AND NOT ((OLD.status='PLANNED' AND NEW.status='PREPARING') OR (OLD.status='PREPARING' AND NEW.status='RUNNING') OR (OLD.status='RUNNING' AND NEW.status IN ('SUBMITTED','TIMED_OUT','TECHNICALLY_ABORTED'))) THEN RAISE EXCEPTION 'TRIAL_TRANSITION_FORBIDDEN'; END IF;
  IF OLD.status IN ('SUBMITTED','TIMED_OUT','TECHNICALLY_ABORTED') AND ROW(NEW.current_revision,NEW.closed_at,NEW.terminal_reason,NEW.missing_reason,NEW.agent_status,NEW.scheduling_allowed) IS DISTINCT FROM ROW(OLD.current_revision,OLD.closed_at,OLD.terminal_reason,OLD.missing_reason,OLD.agent_status,OLD.scheduling_allowed) THEN RAISE EXCEPTION 'TRIAL_TERMINAL_IMMUTABLE'; END IF;
  RETURN NEW; END; $$;
-CREATE TRIGGER guard_trial BEFORE UPDATE ON trials FOR EACH ROW EXECUTE FUNCTION m3_guard_trial();
+CREATE TRIGGER guard_trial BEFORE UPDATE ON trials FOR EACH ROW EXECUTE PROCEDURE m3_guard_trial();
 CREATE FUNCTION m3_verify_closure() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE t trials%ROWTYPE; c submissions%ROWTYPE; p plan_revisions%ROWTYPE; r validator_reports%ROWTYPE; policy jsonb;
 BEGIN SELECT * INTO t FROM trials WHERE trial_id=NEW.trial_id;
@@ -155,9 +155,9 @@ BEGIN SELECT * INTO t FROM trials WHERE trial_id=NEW.trial_id;
    IF t.phase='core' AND c.closure_kind='TIMEOUT' AND c.verified_task_success IS DISTINCT FROM 0 THEN RAISE EXCEPTION 'TIMEOUT_SUCCESS_MUST_BE_ZERO'; END IF;
  ELSE IF EXISTS(SELECT 1 FROM submissions WHERE trial_id=t.trial_id) THEN RAISE EXCEPTION 'CLOSURE_WITHOUT_TERMINAL_TRIAL'; END IF; END IF;
  RETURN NULL; END; $$;
-CREATE CONSTRAINT TRIGGER verify_trial_closure AFTER INSERT OR UPDATE ON trials DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION m3_verify_closure();
-CREATE CONSTRAINT TRIGGER verify_submission_closure AFTER INSERT ON submissions DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION m3_verify_closure();
-CREATE CONSTRAINT TRIGGER verify_report_closure AFTER INSERT ON validator_reports DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION m3_verify_closure();
+CREATE CONSTRAINT TRIGGER verify_trial_closure AFTER INSERT OR UPDATE ON trials DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE PROCEDURE m3_verify_closure();
+CREATE CONSTRAINT TRIGGER verify_submission_closure AFTER INSERT ON submissions DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE PROCEDURE m3_verify_closure();
+CREATE CONSTRAINT TRIGGER verify_report_closure AFTER INSERT ON validator_reports DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE PROCEDURE m3_verify_closure();
 `,
     )
     .execute(db);
@@ -176,7 +176,7 @@ CREATE CONSTRAINT TRIGGER verify_report_closure AFTER INSERT ON validator_report
   ])
     await sql
       .raw(
-        `CREATE TRIGGER immutable_runtime BEFORE UPDATE OR DELETE ON ${table} FOR EACH ROW EXECUTE FUNCTION m3_immutable()`,
+        `CREATE TRIGGER immutable_runtime BEFORE UPDATE OR DELETE ON ${table} FOR EACH ROW EXECUTE PROCEDURE m3_immutable()`,
       )
       .execute(db);
 }

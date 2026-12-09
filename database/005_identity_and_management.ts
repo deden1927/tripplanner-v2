@@ -27,8 +27,8 @@ export async function up(db: Kysely<Database>) {
       PRIMARY KEY (category, row_id)
     );
     CREATE INDEX data_exclusions_participant ON v2_data_exclusions(participant_id);
-    CREATE TRIGGER immutable_management_audit BEFORE UPDATE OR DELETE ON v2_data_management_audit FOR EACH ROW EXECUTE FUNCTION m3_immutable();
-    CREATE TRIGGER immutable_retired_slot BEFORE UPDATE OR DELETE ON v2_retired_slots FOR EACH ROW EXECUTE FUNCTION m3_immutable();
+    CREATE TRIGGER immutable_management_audit BEFORE UPDATE OR DELETE ON v2_data_management_audit FOR EACH ROW EXECUTE PROCEDURE m3_immutable();
+    CREATE TRIGGER immutable_retired_slot BEFORE UPDATE OR DELETE ON v2_retired_slots FOR EACH ROW EXECUTE PROCEDURE m3_immutable();
 
     -- The application opens a transaction for a confirmed QA purge, locks the subject, then
     -- sets a single subject ID. This exception never permits editing evidence or deleting
@@ -88,7 +88,7 @@ export async function up(db: Kysely<Database>) {
     for (const table of tables) {
       await sql
         .raw(
-          `DROP TRIGGER ${trigger} ON ${table}; CREATE TRIGGER ${trigger} BEFORE UPDATE OR DELETE ON ${table} FOR EACH ROW EXECUTE FUNCTION v2_guard_subject_evidence();`,
+          `DROP TRIGGER ${trigger} ON ${table}; CREATE TRIGGER ${trigger} BEFORE UPDATE OR DELETE ON ${table} FOR EACH ROW EXECUTE PROCEDURE v2_guard_subject_evidence();`,
         )
         .execute(db);
     }
