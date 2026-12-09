@@ -199,7 +199,8 @@ export class SessionRuntime {
       );
     const assets = await runtimeResources(this.options.root, policy, this.options.localTreatments);
     return this.db.transaction().execute(async (tx) => {
-      await sql`select pg_advisory_xact_lock(hashtextextended(${input.cohort_id},0))`.execute(tx);
+      // hashtext (not hashtextextended, PG11+) keeps this working on hosted PostgreSQL 10.
+      await sql`select pg_advisory_xact_lock(hashtext(${input.cohort_id}::text))`.execute(tx);
       const existing = await tx
         .selectFrom('runtime_cohorts')
         .selectAll()

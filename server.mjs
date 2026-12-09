@@ -153218,7 +153218,7 @@ var SessionRuntime = class {
       );
     const assets = await runtimeResources(this.options.root, policy, this.options.localTreatments);
     return this.db.transaction().execute(async (tx) => {
-      await sql`select pg_advisory_xact_lock(hashtextextended(${input2.cohort_id},0))`.execute(tx);
+      await sql`select pg_advisory_xact_lock(hashtext(${input2.cohort_id}::text))`.execute(tx);
       const existing = await tx.selectFrom("runtime_cohorts").selectAll().where("cohort_id", "=", input2.cohort_id).executeTakeFirst();
       if (existing) {
         requireValue(
