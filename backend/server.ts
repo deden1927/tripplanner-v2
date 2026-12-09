@@ -23,7 +23,7 @@ const config = configuration();
 const coreRoot = resolve('core');
 await mkdir('config', { recursive: true });
 await writeFile('config/runtime-public.json', JSON.stringify(config.publicConfig, null, 2));
-const dbUrl = process.env.DATABASE_URL ?? '';
+const dbUrl = hosting?.databaseUrl ?? process.env.DATABASE_URL ?? '';
 if (
   !hosting &&
   !/^postgresql:\/\/[^@]+@127\.0\.0\.1:\d+\/tripplanner_v2_(?:dev|test)$/.test(dbUrl)

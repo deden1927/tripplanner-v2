@@ -89,8 +89,13 @@ await writeFile(
   resolve(out, '.env.example'),
   `# Salin jadi .env di folder aplikasi (bukan di public_html), lalu isi.
 PUBLIC_ORIGIN=https://trip.domainmu.com
-# Database & user dari cPanel > PostgreSQL Databases. Encode karakter khusus di password (mis. @ jadi %40).
-DATABASE_URL=postgresql://cpaneluser_tripuser:PASSWORD@localhost:5432/cpaneluser_tripplanner
+# Database & user dari cPanel > PostgreSQL Databases (nama lengkap dengan awalan user cPanel).
+# Bungkus password dengan tanda kutip tunggal; tanpa kutip, tanda # dianggap komentar.
+DB_USER=cpaneluser_tripuser
+DB_PASSWORD='PASSWORD'
+DB_NAME=cpaneluser_tripplanner
+DB_HOST=localhost
+DB_PORT=5432
 # Minimal 32 karakter acak. Jangan diganti setelah ada peserta.
 HOSTING_SECRET=
 # Tepat 32 byte acak dalam Base64. Simpan cadangannya; tanpa ini kunci JE Router tersimpan tidak bisa dibuka.

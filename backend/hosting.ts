@@ -17,10 +17,10 @@ export function hostingSettings(raw: Record<string, string | undefined> = proces
       `PUBLIC_ORIGIN_MUST_BE_HTTPS_ORIGIN: terbaca ${JSON.stringify(raw.PUBLIC_ORIGIN ?? null)}; ` +
         'contoh yang benar: https://trip.domainmu.com',
     );
+  const databaseUrl = hostingDatabaseUrl(raw);
   const env = z
     .object({
       PUBLIC_ORIGIN: z.string(),
-      DATABASE_URL: z.string().regex(/^postgres(?:ql)?:\/\//, 'DATABASE_URL_REQUIRED'),
       HOSTING_SECRET: z.string().min(32, 'HOSTING_SECRET_TOO_SHORT'),
       PORT: z.coerce.number().int().min(1).max(65535).default(3000),
       HOST: z.string().default('127.0.0.1'),
@@ -28,11 +28,44 @@ export function hostingSettings(raw: Record<string, string | undefined> = proces
     })
     .parse(raw);
   return {
+    databaseUrl,
     publicOrigin: publicOrigin.toLowerCase(),
     port: env.PORT,
     host: env.HOST,
     webDir: resolve(env.WEB_DIR),
   };
+}
+
+// Either DB_USER/DB_PASSWORD/DB_NAME (+ optional DB_HOST/DB_PORT), which needs no URL
+// encoding, or a full DATABASE_URL. Errors never include the password.
+function hostingDatabaseUrl(raw: Record<string, string | undefined>) {
+  const v = (key: string) => (raw[key] ?? '').trim();
+  if (v('DB_USER') || v('DB_NAME')) {
+    for (const key of ['DB_USER', 'DB_PASSWORD', 'DB_NAME'])
+      if (!v(key)) throw new Error(`DATABASE_CONFIG_INVALID: ${key} kosong di .env`);
+    const host = v('DB_HOST') || 'localhost';
+    const port = v('DB_PORT') || '5432';
+    const e = encodeURIComponent;
+    return `postgresql://${e(v('DB_USER'))}:${e(raw.DB_PASSWORD!)}@${host}:${port}/${e(v('DB_NAME'))}`;
+  }
+  const text = v('DATABASE_URL');
+  let url: URL | undefined;
+  try {
+    url = new URL(text);
+  } catch {
+    // reported below
+  }
+  if (!url || !/^postgres(?:ql)?:$/.test(url.protocol) || !url.username || url.pathname.length < 2)
+    throw new Error(
+      'DATABASE_CONFIG_INVALID: DATABASE_URL tidak terbaca ' +
+        JSON.stringify({
+          user: url?.username || null,
+          host: url?.hostname || null,
+          database: url?.pathname.slice(1) || null,
+        }) +
+        '. Jika password berisi karakter khusus (@ # / ? % :), pakai DB_USER, DB_PASSWORD, DB_NAME terpisah.',
+    );
+  return text;
 }
 
 const types: Record<string, string> = {
