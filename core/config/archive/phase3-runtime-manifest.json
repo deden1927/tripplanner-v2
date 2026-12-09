@@ -1,0 +1,40 @@
+{
+  "content": {
+    "runtime_version": "runtime-m3-v1",
+    "status": "DRAFT",
+    "synthetic_only": true,
+    "main_study_enabled": false,
+    "parent_manifest_checksum": "3fa925313f2413688130f83c38422c243ab367f44b34dd7e307c7002e408bbc8",
+    "allocation_checksum": "ffb659290cd3895b88ed85a43272b5dccb77e2841555dd40cd972c57087d9746",
+    "policy": {
+      "policy_version": "deadline-draft-m3-v1",
+      "status": "DRAFT",
+      "researcher_approved": false,
+      "main_study_enabled": false,
+      "clock_basis": "POSTGRES_SERIALIZED_ADMISSION",
+      "interruption_clock": "CONTINUE",
+      "acceptance_boundary": "AT_OR_BEFORE",
+      "core_trial_ms": 900000,
+      "probe_trial_ms": 420000,
+      "writer_lease_ms": 15000,
+      "credential_ttl_ms": 86400000
+    },
+    "policy_checksum": "bf8e7f105e5ac2781b9e143c445a6ddfc4dc547675b07283f127038d619fb63f",
+    "source_hashes": {
+      "packages/session-runtime/src/runtime.ts": "b9320f36f28271deb65bac8b9275bcf969fe130e231c0d461f6502802b7eba0f",
+      "packages/session-runtime/src/resources.ts": "5122edb970005a1bbbb1e25ae453f4a7144cf5c9224c6e361fc0ec09134a7025",
+      "packages/session-runtime/src/allocation.ts": "9e94a3010d6ab1bab3bd7d33548db4b0466ecaea90c711511aeef2811d94554d",
+      "packages/session-runtime/src/audit.ts": "ec4818ce96bdaef8e002cea02376ca318d3a3246ce38e4047592e85fc8d12375",
+      "packages/shared-contracts/src/runtime.ts": "871bb539840700410f6765b6ce993059ec24862a426d6a2a39551613b780e2b5",
+      "database/migrations/002_experimental_runtime.ts": "bfabf543a5484c29060846b38849a9781ff5e7bd9e99fbf45c22208909223273",
+      "database/runtime-tables.ts": "c5570cee9b336ba7bd2bb60c7d08e0a12d420ac03d1449b48aba34aa2c3931af",
+      "database/client.ts": "5b291b6c774a551e545aa622d5f5b0d6b42f5b6c9c4cfb087f52815dd8dba5be",
+      "packages/validator/src/index.ts": "a811b9f5bb292ddc1ca9cc8b9260c2a84e7622cfa8f4a7ea22c1ef9d7fc45024",
+      "apps/api/src/runtime-routes.ts": "2f45420a852d6320d90b2d684edc6de89420eeeb7d8c6054cef967fc5a165e20",
+      "apps/api/src/app.ts": "d5a6c2ae353333ca681ffb280de71917d7de962402001fc6ef2b3aa58af8f6ed",
+      "apps/api/src/environment.ts": "0e6ff08e90ce773cd774555742d493c50406d45f1a21837c87a36394dc4e2d12",
+      "package-lock.json": "0a6f0ef304521560168862bc237df1aecea5a96ffb5976d5c071171c9b118185"
+    }
+  },
+  "checksum": "9c3c4b25ca3ba680dfdd7e9d162f709de13039c91cf4f249c8538a17dcb0aa4e"
+}

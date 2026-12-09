@@ -1,0 +1,6 @@
+.env
+private-data/
+config/runtime-public.json
+*.log
+node_modules/
+tmp/

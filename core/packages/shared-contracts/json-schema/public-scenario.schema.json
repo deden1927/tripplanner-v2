@@ -1,0 +1,747 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "scenario-1"
+    },
+    "scenario_id": {
+      "type": "string",
+      "enum": [
+        "S1",
+        "S2",
+        "S3",
+        "X",
+        "Y"
+      ]
+    },
+    "scenario_version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+    },
+    "catalog_version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+    },
+    "catalog_checksum": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "frozen"
+      ]
+    },
+    "purpose": {
+      "type": "string",
+      "enum": [
+        "DRAFT_CANDIDATE",
+        "TEST_ONLY",
+        "APPROVED_STUDY"
+      ]
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "warning": {
+      "type": "string",
+      "minLength": 1
+    },
+    "approval_record_hash": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "experiment_phase": {
+      "type": "string",
+      "enum": [
+        "core",
+        "probe"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timezone": {
+      "type": "string",
+      "minLength": 1
+    },
+    "family": {
+      "type": "object",
+      "properties": {
+        "adults": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "children": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "elders": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "adults",
+        "children",
+        "elders"
+      ],
+      "additionalProperties": false
+    },
+    "departure_date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "return_date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "rules_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+        },
+        "approval_status": {
+          "type": "string",
+          "enum": [
+            "UNAPPROVED",
+            "APPROVED"
+          ]
+        },
+        "budget_limit_idr": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "return_deadline": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "return_comparison": {
+          "type": "string",
+          "enum": [
+            "AT_OR_BEFORE",
+            "STRICTLY_BEFORE"
+          ]
+        },
+        "night_start": {
+          "type": "string",
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "night_end": {
+          "type": "string",
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "night_interval": {
+          "type": "string",
+          "enum": [
+            "HALF_OPEN",
+            "CLOSED"
+          ]
+        },
+        "accessibility_policy": {
+          "type": "string",
+          "const": "LIFT_OR_GROUND_FLOOR_WITH_CAPACITY"
+        },
+        "required_room_configuration": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "required_food_tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+          }
+        },
+        "prohibited_food_tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+          }
+        }
+      },
+      "required": [
+        "rules_version",
+        "approval_status",
+        "budget_limit_idr",
+        "return_deadline",
+        "return_comparison",
+        "night_start",
+        "night_end",
+        "night_interval",
+        "accessibility_policy",
+        "required_room_configuration",
+        "required_food_tags",
+        "prohibited_food_tags"
+      ],
+      "additionalProperties": false
+    },
+    "slots": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "slot_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TRANSPORT",
+              "ACCOMMODATION",
+              "MEAL",
+              "ACTIVITY"
+            ]
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "option_ids": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+            }
+          },
+          "local_date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "nights": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "is_return": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "slot_id",
+          "kind",
+          "order",
+          "required",
+          "option_ids",
+          "local_date",
+          "nights",
+          "is_return"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required_fee_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+      }
+    },
+    "catalog": {
+      "type": "object",
+      "properties": {
+        "catalog_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+        },
+        "catalog_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+        },
+        "fictional": {
+          "type": "boolean",
+          "const": true
+        },
+        "synthetic": {
+          "type": "boolean"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "DRAFT_CANDIDATE",
+            "TEST_ONLY",
+            "APPROVED_STUDY"
+          ]
+        },
+        "transport": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "price": {
+                "type": "object",
+                "properties": {
+                  "currency": {
+                    "type": "string",
+                    "const": "IDR"
+                  },
+                  "amount_idr": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "PER_PERSON",
+                      "PER_GROUP",
+                      "PER_ROOM_NIGHT"
+                    ]
+                  }
+                },
+                "required": [
+                  "currency",
+                  "amount_idr",
+                  "basis"
+                ],
+                "additionalProperties": false
+              },
+              "departure_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "arrival_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "from_location_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+              },
+              "to_location_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "price",
+              "departure_at",
+              "arrival_at",
+              "from_location_id",
+              "to_location_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "accommodations": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "price": {
+                "type": "object",
+                "properties": {
+                  "currency": {
+                    "type": "string",
+                    "const": "IDR"
+                  },
+                  "amount_idr": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "PER_PERSON",
+                      "PER_GROUP",
+                      "PER_ROOM_NIGHT"
+                    ]
+                  }
+                },
+                "required": [
+                  "currency",
+                  "amount_idr",
+                  "basis"
+                ],
+                "additionalProperties": false
+              },
+              "has_lift": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "ground_floor_room": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "capacity_per_room": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "room_configuration": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "price",
+              "has_lift",
+              "ground_floor_room",
+              "capacity_per_room",
+              "room_configuration"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "meals": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "price": {
+                "type": "object",
+                "properties": {
+                  "currency": {
+                    "type": "string",
+                    "const": "IDR"
+                  },
+                  "amount_idr": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "PER_PERSON",
+                      "PER_GROUP",
+                      "PER_ROOM_NIGHT"
+                    ]
+                  }
+                },
+                "required": [
+                  "currency",
+                  "amount_idr",
+                  "basis"
+                ],
+                "additionalProperties": false
+              },
+              "compatible_tags": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+                }
+              },
+              "prohibited_tags_present": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+                }
+              },
+              "metadata_complete": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "price",
+              "compatible_tags",
+              "prohibited_tags_present",
+              "metadata_complete"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "activities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "price": {
+                "type": "object",
+                "properties": {
+                  "currency": {
+                    "type": "string",
+                    "const": "IDR"
+                  },
+                  "amount_idr": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "PER_PERSON",
+                      "PER_GROUP",
+                      "PER_ROOM_NIGHT"
+                    ]
+                  }
+                },
+                "required": [
+                  "currency",
+                  "amount_idr",
+                  "basis"
+                ],
+                "additionalProperties": false
+              },
+              "start_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "end_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "price",
+              "start_at",
+              "end_at"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "mandatory_fees": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "price": {
+                "type": "object",
+                "properties": {
+                  "currency": {
+                    "type": "string",
+                    "const": "IDR"
+                  },
+                  "amount_idr": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "PER_PERSON",
+                      "PER_GROUP",
+                      "PER_ROOM_NIGHT"
+                    ]
+                  }
+                },
+                "required": [
+                  "currency",
+                  "amount_idr",
+                  "basis"
+                ],
+                "additionalProperties": false
+              },
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "TRIP",
+                  "SELECTED_ITEM"
+                ]
+              },
+              "applies_to_item_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "price",
+              "scope",
+              "applies_to_item_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "catalog_id",
+        "catalog_version",
+        "fictional",
+        "synthetic",
+        "purpose",
+        "transport",
+        "accommodations",
+        "meals",
+        "activities",
+        "mandatory_fees"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "scenario_id",
+    "scenario_version",
+    "catalog_version",
+    "catalog_checksum",
+    "status",
+    "purpose",
+    "synthetic",
+    "warning",
+    "approval_record_hash",
+    "experiment_phase",
+    "title",
+    "timezone",
+    "family",
+    "departure_date",
+    "return_date",
+    "rules",
+    "slots",
+    "required_fee_ids",
+    "catalog"
+  ],
+  "additionalProperties": false
+}

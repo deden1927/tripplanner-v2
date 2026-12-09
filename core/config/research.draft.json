@@ -1,0 +1,20 @@
+{
+  "content": {
+    "schema_version": "research-config-1",
+    "study_version_id": "study-development-gemini-v2-v1",
+    "app_version": "2.0.0-dev",
+    "scenario_version": "scenario-draft-v1",
+    "catalog_version": "catalog-draft-v1",
+    "ai_policy_version": "gemini-prototype-v2-v1",
+    "validator_version": "validator-m2-v1",
+    "instrument_version": "tlx-draft-v2-v1",
+    "experiment_phase": "core",
+    "status": "draft",
+    "environment": "development",
+    "approval_status": "UNAPPROVED",
+    "approval_record_hash": null,
+    "protocol_sha256": "9fe0c42f0a1ba3519b601c206179da62ec2c83633de720118e33a0cdc8f69ce1",
+    "main_study_enabled": false
+  },
+  "checksum": "b0867f4a4bd3b1b22c897908fe59bd30dd54b591736ab5409b6f2b2894e9724a"
+}

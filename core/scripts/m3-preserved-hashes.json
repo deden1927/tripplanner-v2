@@ -1,0 +1,130 @@
+[
+  {
+    "path": "AGENTS.md",
+    "sha256": "74e10aaaab335ec2de2ea09129d2cac58d30f416f79e16bcca7afa1eed799d82"
+  },
+  {
+    "path": "PROTOKOL_REVISI_HCI_HUMAN_AI_TASK_DELEGATION_V2.md",
+    "sha256": "9fe0c42f0a1ba3519b601c206179da62ec2c83633de720118e33a0cdc8f69ce1"
+  },
+  {
+    "path": "database/migrations/001_foundation.ts",
+    "sha256": "a1337d484c392446c4023f0b44415c6e9f8efdef8cecdec02af33fb8a1876413"
+  },
+  {
+    "path": "packages/validator/src/index.ts",
+    "sha256": "a811b9f5bb292ddc1ca9cc8b9260c2a84e7622cfa8f4a7ea22c1ef9d7fc45024"
+  },
+  {
+    "path": "packages/scenario-engine/src/index.ts",
+    "sha256": "afa13c1c0e7d58ba28b26811658ff44dfe62a41f4664d3ab3eb992b15030f29e"
+  },
+  {
+    "path": "packages/shared-contracts/src/index.ts",
+    "sha256": "9b53bdfc71860c73ba187ea72a53dcf7973814943257937cf20fd3319c23539e"
+  },
+  {
+    "path": "packages/shared-contracts/src/public.ts",
+    "sha256": "a256abc4287e160fe6304ba7e4e2c8be3dacd6de0a33bed19eb38a509d2340bf"
+  },
+  {
+    "path": "docs/01_protocol_platform_amendment.md",
+    "sha256": "d0355abd9f11415c0b61fd9c571e1f47aa551e20af9e5755e14e158e9b6d0b49"
+  },
+  {
+    "path": "docs/02_requirements_traceability.md",
+    "sha256": "4b851a8fae9705aba0db2107b101d7cea24c4a53050ac5c2ebc36d81d7ffc383"
+  },
+  {
+    "path": "docs/03_experimental_design_specification.md",
+    "sha256": "a85bb5e6dd31554efa9763c9fe21fe52e9b1743d9f45ec3831e5ad386a66acfa"
+  },
+  {
+    "path": "docs/04_web_system_architecture.md",
+    "sha256": "78495f1f00763c3c15d2c2ba994466e2a320c02fd9d5057a72c3d1d4f55e4f32"
+  },
+  {
+    "path": "docs/05_mobile_ui_interaction_specification.md",
+    "sha256": "8f951ef5289dddf206fcdad3a09c631f8b76c88328420c4bef7306f7a400e6df"
+  },
+  {
+    "path": "docs/06_scenario_and_validator_specification.md",
+    "sha256": "81e60e2c2d535b73b03214d219ba058d0326c748c4b99d1a0632a92f0b1deb2d"
+  },
+  {
+    "path": "docs/07_session_and_counterbalancing.md",
+    "sha256": "1f6180dafd70422eb94aa8f344278a893362e4593330f24fe06727e1c1d41041"
+  },
+  {
+    "path": "docs/08_event_logging_and_data_dictionary.md",
+    "sha256": "a97e87dff4e668bc62a0cbbe6c1148920d38e872cf017e13412c9ac669715cbe"
+  },
+  {
+    "path": "docs/09_ai_policy_and_treatment_fidelity.md",
+    "sha256": "2ae7630d9b326282054f88a4c10af7fe70ce75e5b3acdb64e82f5fab906798f3"
+  },
+  {
+    "path": "docs/10_research_security_and_privacy.md",
+    "sha256": "300ae6cdfa3e64e9681d4da076a801b95fdc9e4039101033d86a7d890d642525"
+  },
+  {
+    "path": "docs/11_testing_and_validation_strategy.md",
+    "sha256": "038f770a1f4245ebda8de2cca4902e37b2fe720c5e43f21f0ae99c6931076e48"
+  },
+  {
+    "path": "docs/12_implementation_roadmap.md",
+    "sha256": "c0e09e44434c5e3bb9c8c248dc5d6f05fd6c32d86b544833dae3a5dcab2bd961"
+  },
+  {
+    "path": "docs/13_methodological_risks_and_decisions.md",
+    "sha256": "3c1fedd5aabac87c578d2bbd2536479f0dce84a5339e2864d3761d8aa7649352"
+  },
+  {
+    "path": "docs/implementation/FILE_INVENTORY.md",
+    "sha256": "6cf0edc9e1b46f5fb7efb6ab611cfa1bc5bf96436dc0940e3a5647dc43042fb9"
+  },
+  {
+    "path": "docs/implementation/M1_FOUNDATION_REPORT.md",
+    "sha256": "3ee2b0d3cae6bbf3447f2e81367e00acd8482ba4f9e98e429bed580e07fa2043"
+  },
+  {
+    "path": "docs/implementation/M2_SCENARIO_VALIDATOR_REPORT.md",
+    "sha256": "4bfc7beb89704b589359124e747cb0b8c919fbc31bf895cb8b0f1cd29f0dc038"
+  },
+  {
+    "path": "docs/implementation/PHASE2_IMPLEMENTATION_REPORT.md",
+    "sha256": "27d88114fea8935708a18a21933bad77a87741645df04978612cccc229d9ff25"
+  },
+  {
+    "path": "docs/implementation/PHASE2_OPEN_DECISIONS.md",
+    "sha256": "e071777a0528bd4e4bbc944b9a86366adad58fe739132e0dd886c95193a7137e"
+  },
+  {
+    "path": "docs/implementation/PHASE2_READINESS_CHECKLIST.md",
+    "sha256": "2fddac34c78d22109985a9d48e85ccf78991ecfc893266b7be11586901bac53c"
+  },
+  {
+    "path": "docs/implementation/PUBLIC_PRIVATE_DATA_BOUNDARY.md",
+    "sha256": "911676834bbba555ef4d537af132bd860499d531c319c7077942ce6c185f5b29"
+  },
+  {
+    "path": "docs/implementation/SCENARIO_CONSISTENCY_REPORT.md",
+    "sha256": "f35ad2ca6c6044cd7dfe55ab5be21e58ae0115825801c8af6610b971ecc9c553"
+  },
+  {
+    "path": "docs/implementation/SCENARIO_SCHEMA.md",
+    "sha256": "63383e3919cfdd2668d3845345f61c739f2652331d2cb9f236e5c332d0ef6c81"
+  },
+  {
+    "path": "docs/implementation/VALIDATOR_RULES.md",
+    "sha256": "7c2dbce1aa9c71f501dfd160d41c292a938afa14c97c6bad07b55587ed2be213"
+  },
+  {
+    "path": "docs/implementation/VALIDATOR_TEST_MATRIX.md",
+    "sha256": "5135f2ecebd4024da2e1663bc43d8053740db2bbd4cb91591ec9f63e783931ac"
+  },
+  {
+    "path": "docs/implementation/VERIFICATION_RESULTS.json",
+    "sha256": "0e4e757fe708fb55906d6f3ae3a2a36c65cb519bbc032d1190887ec1b85891f0"
+  }
+]

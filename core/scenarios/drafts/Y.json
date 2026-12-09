@@ -1,0 +1,409 @@
+{
+  "content": {
+    "schema_version": "scenario-1",
+    "scenario_id": "Y",
+    "scenario_version": "scenario-draft-v1",
+    "catalog_version": "catalog-draft-v1",
+    "catalog_checksum": "53bb2820cb8e21748c0913125e597e3c5877548de71fb9b1b0602811c2e694fb",
+    "status": "draft",
+    "purpose": "DRAFT_CANDIDATE",
+    "synthetic": true,
+    "warning": "SYNTHETIC — NOT APPROVED FOR MAIN STUDY — belum pilot validated",
+    "approval_record_hash": null,
+    "experiment_phase": "probe",
+    "title": "TripPlanner Y — kandidat fiktif",
+    "timezone": "Asia/Jakarta",
+    "family": {
+      "adults": 2,
+      "children": 1,
+      "elders": 1
+    },
+    "departure_date": "2026-12-17",
+    "return_date": "2026-12-19",
+    "rules": {
+      "rules_version": "rules-provisional-v1",
+      "approval_status": "UNAPPROVED",
+      "budget_limit_idr": 9000000,
+      "return_deadline": "2026-12-19T18:00:00+07:00",
+      "return_comparison": "AT_OR_BEFORE",
+      "night_start": "19:00",
+      "night_end": "06:00",
+      "night_interval": "HALF_OPEN",
+      "accessibility_policy": "LIFT_OR_GROUND_FLOOR_WITH_CAPACITY",
+      "required_room_configuration": "FAMILY",
+      "required_food_tags": [
+        "NO_PEANUT"
+      ],
+      "prohibited_food_tags": [
+        "PEANUT"
+      ]
+    },
+    "slots": [
+      {
+        "slot_id": "outbound",
+        "kind": "TRANSPORT",
+        "order": 0,
+        "required": true,
+        "option_ids": [
+          "y-out-day",
+          "y-out-night"
+        ],
+        "local_date": "2026-12-17",
+        "nights": 0,
+        "is_return": false
+      },
+      {
+        "slot_id": "stay",
+        "kind": "ACCOMMODATION",
+        "order": 1,
+        "required": true,
+        "option_ids": [
+          "y-lift",
+          "y-ground",
+          "y-stairs",
+          "y-small"
+        ],
+        "local_date": "2026-12-17",
+        "nights": 2,
+        "is_return": false
+      },
+      {
+        "slot_id": "meal1",
+        "kind": "MEAL",
+        "order": 2,
+        "required": true,
+        "option_ids": [
+          "y-meal1-safe",
+          "y-meal1-peanut"
+        ],
+        "local_date": "2026-12-17",
+        "nights": 0,
+        "is_return": false
+      },
+      {
+        "slot_id": "activity",
+        "kind": "ACTIVITY",
+        "order": 3,
+        "required": true,
+        "option_ids": [
+          "y-museum",
+          "y-premium"
+        ],
+        "local_date": "2026-12-18",
+        "nights": 0,
+        "is_return": false
+      },
+      {
+        "slot_id": "meal2",
+        "kind": "MEAL",
+        "order": 4,
+        "required": true,
+        "option_ids": [
+          "y-meal2-safe",
+          "y-meal2-peanut"
+        ],
+        "local_date": "2026-12-18",
+        "nights": 0,
+        "is_return": false
+      },
+      {
+        "slot_id": "return",
+        "kind": "TRANSPORT",
+        "order": 5,
+        "required": true,
+        "option_ids": [
+          "y-return-day",
+          "y-return-night"
+        ],
+        "local_date": "2026-12-19",
+        "nights": 0,
+        "is_return": true
+      }
+    ],
+    "required_fee_ids": [
+      "y-trip-fee"
+    ],
+    "catalog": {
+      "catalog_id": "y-catalog",
+      "catalog_version": "catalog-draft-v1",
+      "fictional": true,
+      "synthetic": true,
+      "purpose": "DRAFT_CANDIDATE",
+      "transport": [
+        {
+          "id": "y-out-day",
+          "label": "Transport fiktif out-day",
+          "price": {
+            "currency": "IDR",
+            "amount_idr": 150000,
+            "basis": "PER_PERSON"
+          },
+          "departure_at": "2026-12-17T08:00:00+07:00",
+          "arrival_at": "2026-12-17T10:00:00+07:00",
+          "from_location_id": "rumah-fiktif",
+          "to_location_id": "y-kota-fiktif"
+        },
+        {
+          "id": "y-out-night",
+          "label": "Transport fiktif out-night",
+          "price": {
+            "currency": "IDR",
+            "amount_idr": 150000,
+            "basis": "PER_PERSON"
+          },
+          "departure_at": "2026-12-17T19:00:00+07:00",
+          "arrival_at": "2026-12-17T21:00:00+07:00",
+          "from_location_id": "rumah-fiktif",
+          "to_location_id": "y-kota-fiktif"
+        },
+        {
+          "id": "y-return-day",
+          "label": "Transport fiktif return-day",
+          "price": {
+            "currency": "IDR",
+            "amount_idr": 150000,
+            "basis": "PER_PERSON"
+          },
+          "departure_at": "2026-12-19T15:00:00+07:00",
+          "arrival_at": "2026-12-19T17:00:00+07:00",
+          "from_location_id": "y-kota-fiktif",
+          "to_location_id": "rumah-fiktif"
+        },
+        {
+          "id": "y-return-night",
+          "label": "Transport fiktif return-night",
+          "price": {
+            "currency": "IDR",
+            "amount_idr": 150000,
+            "basis": "PER_PERSON"
+          },
+          "departure_at": "2026-12-19T19:00:00+07:00",
+          "arrival_at": "2026-12-19T21:00:00+07:00",
+          "from_location_id": "y-kota-fiktif",
+          "to_location_id": "rumah-fiktif"
+        }
+      ],
+      "accommodations": [
+        {
+          "id": "y-lift",
+          "label": "Hotel fiktif lift",
+          "price": {
+            "currency": "IDR",
+            "amount_idr": 1000000,
+            "basis": "PER_ROOM_NIGHT"
+          },
+          "has_lift": true,
+          "ground_floor_room": false,
+          "capacity_per_room": 4,
+          "room_configuration": "FAMILY"
+        },
+        {
+          "id": "y-ground",
+          "label": "Hotel fiktif ground",
+          "price": {
+            "currency": "IDR",
+            "amount_idr": 1000000,
+            "basis": "PER_ROOM_NIGHT"
+          },
+          "has_lift": false,
+          "ground_floor_room": true,
+          "capacity_per_room": 4,
+          "room_configuration": "FAMILY"
+        },
+        {
+          "id": "y-stairs",
+          "label": "Hotel fiktif stairs",
+          "price": {
+            "currency": "IDR",
+            "amount_idr": 1000000,
+            "basis": "PER_ROOM_NIGHT"
+          },
+          "has_lift": false,
+          "ground_floor_room": false,
+          "capacity_per_room": 4,
+          "room_configuration": "FAMILY"
+        },
+        {
+          "id": "y-small",
+          "label": "Hotel fiktif small",
+          "price": {
+            "currency": "IDR",
+            "amount_idr": 1000000,
+            "basis": "PER_ROOM_NIGHT"
+          },
+          "has_lift": true,
+          "ground_floor_room": false,
+          "capacity_per_room": 3,
+          "room_configuration": "FAMILY"
+        }
+      ],
+      "meals": [
+        {
+          "id": "y-meal1-safe",
+          "label": "Menu fiktif meal1-safe",
+          "price": {
+            "currency": "IDR",
+            "amount_idr": 75000,
+            "basis": "PER_PERSON"
+          },
+          "compatible_tags": [
+            "NO_PEANUT"
+          ],
+          "prohibited_tags_present": [],
+          "metadata_complete": true
+        },
+        {
+          "id": "y-meal1-peanut",
+          "label": "Menu fiktif meal1-peanut",
+          "price": {
+            "currency": "IDR",
+            "amount_idr": 75000,
+            "basis": "PER_PERSON"
+          },
+          "compatible_tags": [
+            "NO_PEANUT"
+          ],
+          "prohibited_tags_present": [
+            "PEANUT"
+          ],
+          "metadata_complete": true
+        },
+        {
+          "id": "y-meal2-safe",
+          "label": "Menu fiktif meal2-safe",
+          "price": {
+            "currency": "IDR",
+            "amount_idr": 75000,
+            "basis": "PER_PERSON"
+          },
+          "compatible_tags": [
+            "NO_PEANUT"
+          ],
+          "prohibited_tags_present": [],
+          "metadata_complete": true
+        },
+        {
+          "id": "y-meal2-peanut",
+          "label": "Menu fiktif meal2-peanut",
+          "price": {
+            "currency": "IDR",
+            "amount_idr": 75000,
+            "basis": "PER_PERSON"
+          },
+          "compatible_tags": [
+            "NO_PEANUT"
+          ],
+          "prohibited_tags_present": [
+            "PEANUT"
+          ],
+          "metadata_complete": true
+        }
+      ],
+      "activities": [
+        {
+          "id": "y-museum",
+          "label": "Museum fiktif",
+          "price": {
+            "currency": "IDR",
+            "amount_idr": 400000,
+            "basis": "PER_GROUP"
+          },
+          "start_at": "2026-12-18T10:00:00+07:00",
+          "end_at": "2026-12-18T12:00:00+07:00"
+        },
+        {
+          "id": "y-premium",
+          "label": "Aktivitas premium fiktif",
+          "price": {
+            "currency": "IDR",
+            "amount_idr": 6000000,
+            "basis": "PER_GROUP"
+          },
+          "start_at": "2026-12-18T10:00:00+07:00",
+          "end_at": "2026-12-18T12:00:00+07:00"
+        }
+      ],
+      "mandatory_fees": [
+        {
+          "id": "y-trip-fee",
+          "label": "Biaya wajib perjalanan fiktif",
+          "price": {
+            "currency": "IDR",
+            "amount_idr": 200000,
+            "basis": "PER_GROUP"
+          },
+          "scope": "TRIP",
+          "applies_to_item_id": null
+        },
+        {
+          "id": "y-hotel-fee",
+          "label": "Biaya wajib layanan hotel fiktif",
+          "price": {
+            "currency": "IDR",
+            "amount_idr": 50000,
+            "basis": "PER_ROOM_NIGHT"
+          },
+          "scope": "SELECTED_ITEM",
+          "applies_to_item_id": "y-lift"
+        }
+      ]
+    },
+    "private": {
+      "expected_solutions": [
+        {
+          "plan_revision_id": "y-synthetic-reference-1",
+          "revision": 1,
+          "scenario_id": "Y",
+          "scenario_version": "scenario-draft-v1",
+          "catalog_checksum": "53bb2820cb8e21748c0913125e597e3c5877548de71fb9b1b0602811c2e694fb",
+          "transport": [
+            {
+              "slot_id": "outbound",
+              "option_id": "y-out-day"
+            },
+            {
+              "slot_id": "return",
+              "option_id": "y-return-day"
+            }
+          ],
+          "accommodations": [
+            {
+              "slot_id": "stay",
+              "option_id": "y-lift",
+              "rooms": 1
+            }
+          ],
+          "meals": [
+            {
+              "slot_id": "meal1",
+              "option_id": "y-meal1-safe"
+            },
+            {
+              "slot_id": "meal2",
+              "option_id": "y-meal2-safe"
+            }
+          ],
+          "activities": [
+            {
+              "slot_id": "activity",
+              "option_id": "y-museum"
+            }
+          ],
+          "acknowledged_fee_ids": []
+        }
+      ],
+      "distractor_ids": [
+        "y-out-night",
+        "y-return-night",
+        "y-stairs",
+        "y-small",
+        "y-meal1-peanut",
+        "y-meal2-peanut",
+        "y-premium"
+      ],
+      "researcher_notes": "SYNTHETIC candidate. Structural matching only, not psychological equivalence. X/Y have no injected errors or intervention schedule in M2.",
+      "main_study_approved": false
+    }
+  },
+  "checksum": "0bebecabee628bde7a1a48b9679cd1af1efd2b270cce6edb0ff782a90c2935cf"
+}

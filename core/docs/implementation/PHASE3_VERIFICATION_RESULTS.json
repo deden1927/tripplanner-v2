@@ -1,0 +1,827 @@
+{
+  "scope": "M1_M3_SYNTHETIC_SOFTWARE_QA_ONLY",
+  "classification": "PASS_M3_SOFTWARE_ONLY",
+  "main_study_enabled": false,
+  "started_at_utc": "2026-11-18T06:27:01.487Z",
+  "counts": {
+    "baseline_vitest": 122,
+    "regression_vitest": 122,
+    "m3_vitest": 47,
+    "total_vitest": 169,
+    "passed_vitest": 169,
+    "playwright": {
+      "startTime": "2026-11-18T06:27:41.451Z",
+      "duration": 7224.66,
+      "expected": 5,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "database": {
+    "scope": "SYNTHETIC_QA_ONLY",
+    "observed_at_utc": "2026-11-18T06:27:37.380Z",
+    "version": "PostgreSQL 18.6 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit",
+    "driver": "pg / Kysely",
+    "mock_database": false,
+    "migration_history": [
+      {
+        "name": "001_foundation"
+      },
+      {
+        "name": "002_experimental_runtime"
+      }
+    ],
+    "m3_only_rollback_and_reapply": "PASS",
+    "original_foundation_present": true
+  },
+  "preserved_source_count": 32,
+  "allocation_checksum": "ffb659290cd3895b88ed85a43272b5dccb77e2841555dd40cd972c57087d9746",
+  "allocation_counts": {
+    "orders": {
+      "ABC": 5,
+      "ACB": 5,
+      "BAC": 5,
+      "BCA": 5,
+      "CAB": 5,
+      "CBA": 5
+    },
+    "margins": [
+      {
+        "A:1": 10,
+        "B:2": 10,
+        "C:3": 10,
+        "C:2": 10,
+        "B:3": 10,
+        "B:1": 10,
+        "A:2": 10,
+        "A:3": 10,
+        "C:1": 10
+      },
+      {
+        "S1:1": 10,
+        "S3:2": 10,
+        "S2:3": 10,
+        "S2:1": 10,
+        "S1:2": 10,
+        "S3:3": 10,
+        "S1:3": 10,
+        "S3:1": 10,
+        "S2:2": 10
+      },
+      {
+        "A:S1": 10,
+        "B:S3": 10,
+        "C:S2": 10,
+        "A:S2": 10,
+        "B:S1": 10,
+        "C:S3": 10,
+        "C:S1": 10,
+        "A:S3": 10,
+        "B:S2": 10
+      }
+    ],
+    "probeOrders": {
+      "BC": 15,
+      "CB": 15
+    },
+    "modeVariant": {
+      "B:X": 15,
+      "C:Y": 15,
+      "B:Y": 15,
+      "C:X": 15
+    },
+    "variantPeriod": {
+      "X:1": 16,
+      "Y:2": 16,
+      "Y:1": 14,
+      "X:2": 14
+    }
+  },
+  "runtime_manifest_checksum": "9c3c4b25ca3ba680dfdd7e9d162f709de13039c91cf4f249c8538a17dcb0aa4e",
+  "verification": [
+    {
+      "name": "typecheck",
+      "command": "node node_modules/typescript/bin/tsc --noEmit",
+      "started_at_utc": "2026-11-18T06:26:54.307Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "lint",
+      "command": "node node_modules/eslint/bin/eslint.js apps packages database scripts tests *.ts",
+      "started_at_utc": "2026-11-18T06:26:57.630Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "format",
+      "command": "node node_modules/prettier/bin/prettier.cjs --check apps packages database scripts tests *.json *.ts *.mjs .prettierrc.json",
+      "started_at_utc": "2026-11-18T06:26:59.275Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "build",
+      "command": "node --import tsx scripts/build.ts",
+      "started_at_utc": "2026-11-18T06:27:00.063Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "json-schema",
+      "command": "node --import tsx scripts/generate-schemas.ts",
+      "started_at_utc": "2026-11-18T06:27:00.544Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "manifest",
+      "command": "node --import tsx scripts/generate-manifest.ts",
+      "started_at_utc": "2026-11-18T06:27:00.749Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "scenario-consistency",
+      "command": "node --import tsx scripts/check-scenarios.ts",
+      "started_at_utc": "2026-11-18T06:27:00.979Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "unit-and-integration",
+      "command": "node node_modules/vitest/vitest.mjs run",
+      "started_at_utc": "2026-11-18T06:27:01.248Z",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "browser-smoke",
+      "command": "node node_modules/playwright/cli.js test",
+      "started_at_utc": "2026-11-18T06:27:40.739Z",
+      "exit_code": 0,
+      "status": "PASS"
+    }
+  ],
+  "m3_assertions": [
+    {
+      "ancestorTitles": [
+        "M3 core runtime — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 core runtime — real PostgreSQL, synthetic QA only M3-D01 persisted assignment has three unique core modes/scenarios and two separate probe variants",
+      "status": "passed",
+      "title": "M3-D01 persisted assignment has three unique core modes/scenarios and two separate probe variants",
+      "duration": 79.55160000000069,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-core.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 core runtime — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 core runtime — real PostgreSQL, synthetic QA only M3-C01 simulated artifacts follow every required onboarding guard; illegal stage evidence is rejected",
+      "status": "passed",
+      "title": "M3-C01 simulated artifacts follow every required onboarding guard; illegal stage evidence is rejected",
+      "duration": 156.21949999999924,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-core.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 core runtime — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 core runtime — real PostgreSQL, synthetic QA only M3-D02 prepare/start once and preserve deadline and initial hash on refresh",
+      "status": "passed",
+      "title": "M3-D02 prepare/start once and preserve deadline and initial hash on refresh",
+      "duration": 247.83199999999943,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-core.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 core runtime — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 core runtime — real PostgreSQL, synthetic QA only M3-E01 atomic first HUMAN submit integrates unchanged validator, stores immutable original and no client ground truth",
+      "status": "passed",
+      "title": "M3-E01 atomic first HUMAN submit integrates unchanged validator, stores immutable original and no client ground truth",
+      "duration": 214.1248000000005,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-core.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 core runtime — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 core runtime — real PostgreSQL, synthetic QA only M3-E02 incomplete plan closes first submit with success zero, rather than retry feedback",
+      "status": "passed",
+      "title": "M3-E02 incomplete plan closes first submit with success zero, rather than retry feedback",
+      "duration": 210.3723,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-core.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 core runtime — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 core runtime — real PostgreSQL, synthetic QA only M3-E03 complete constraint violation is a recorded failure, never a technical missing default",
+      "status": "passed",
+      "title": "M3-E03 complete constraint violation is a recorded failure, never a technical missing default",
+      "duration": 183.9425000000001,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-core.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 core runtime — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 core runtime — real PostgreSQL, synthetic QA only M3-F01 committed event streams, state hashes and server event sequence replay consistently",
+      "status": "passed",
+      "title": "M3-F01 committed event streams, state hashes and server event sequence replay consistently",
+      "duration": 211.6926000000003,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-core.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 migration compatibility — real PostgreSQL"
+      ],
+      "fullName": "M3 migration compatibility — real PostgreSQL M3-F06 additive migration 001 + 002, idempotent up, M3-only down and re-up preserve foundation",
+      "status": "passed",
+      "title": "M3-F06 additive migration 001 + 002, idempotent up, M3-only down and re-up preserve foundation",
+      "duration": 321.7489999999998,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-migration.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-A01 exact N30 source, 90 core margins, templates and documented 16/14 imbalance",
+      "status": "passed",
+      "title": "M3-A01 exact N30 source, 90 core margins, templates and documented 16/14 imbalance",
+      "duration": 4.120100000000093,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-B01 fixed test seed reproduces unbiased Fisher–Yates permutation and provenance",
+      "status": "passed",
+      "title": "M3-B01 fixed test seed reproduces unbiased Fisher–Yates permutation and provenance",
+      "duration": 1.813999999999396,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-B02 thirty simultaneous assignments consume each slot once; thirty-first fails and withdrawal never recycles",
+      "status": "passed",
+      "title": "M3-B02 thirty simultaneous assignments consume each slot once; thirty-first fails and withdrawal never recycles",
+      "duration": 536.5807999999997,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-B03 simultaneous retries of one participant produce one assignment/session; pilot/main remain separate",
+      "status": "passed",
+      "title": "M3-B03 simultaneous retries of one participant produce one assignment/session; pilot/main remain separate",
+      "duration": 70.61040000000048,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-C02 entire 20-stage lifecycle requires linked TLX evidence and keeps probe outcomes separate",
+      "status": "passed",
+      "title": "M3-C02 entire 20-stage lifecycle requires linked TLX evidence and keeps probe outcomes separate",
+      "duration": 923.7897000000003,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-C03 negative consent/ineligible evidence closes without invented outcomes: eligible=false",
+      "status": "passed",
+      "title": "M3-C03 negative consent/ineligible evidence closes without invented outcomes: eligible=false",
+      "duration": 54.506099999999606,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-C03 negative consent/ineligible evidence closes without invented outcomes: eligible=true",
+      "status": "passed",
+      "title": "M3-C03 negative consent/ineligible evidence closes without invented outcomes: eligible=true",
+      "duration": 53.392799999999625,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-C04 failed comprehension evidence cannot advance or start a trial",
+      "status": "passed",
+      "title": "M3-C04 failed comprehension evidence cannot advance or start a trial",
+      "duration": 118.6201000000001,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-E04 concurrent different submit commands accept exactly one original closure/report/event",
+      "status": "passed",
+      "title": "M3-E04 concurrent different submit commands accept exactly one original closure/report/event",
+      "duration": 211.48350000000028,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-E05 simultaneous same-command retries and lost ACK return identical receipt; changed payload is audited",
+      "status": "passed",
+      "title": "M3-E05 simultaneous same-command retries and lost ACK return identical receipt; changed payload is audited",
+      "duration": 198.69949999999972,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-E06 stale save is rejected; concurrent save/final closes one consistent committed revision",
+      "status": "passed",
+      "title": "M3-E06 stale save is rejected; concurrent save/final closes one consistent committed revision",
+      "duration": 244.55179999999928,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-D03 deadline exact boundary is explicit: AT_OR_BEFORE",
+      "status": "passed",
+      "title": "M3-D03 deadline exact boundary is explicit: AT_OR_BEFORE",
+      "duration": 218.9407999999994,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-D03 deadline exact boundary is explicit: STRICTLY_BEFORE",
+      "status": "passed",
+      "title": "M3-D03 deadline exact boundary is explicit: STRICTLY_BEFORE",
+      "duration": 183.39019999999982,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-D04 simultaneous overdue submit/timeout/retry close once without human FINAL_SUBMIT",
+      "status": "passed",
+      "title": "M3-D04 simultaneous overdue submit/timeout/retry close once without human FINAL_SUBMIT",
+      "duration": 208.40599999999904,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-D05 accepted submit then retry versus later timeout preserves human outcome and receipt",
+      "status": "passed",
+      "title": "M3-D05 accepted submit then retry versus later timeout preserves human outcome and receipt",
+      "duration": 211.88789999999972,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-D06 real PostgreSQL lock wait crosses deadline; eligibility uses post-lock clock, not request arrival",
+      "status": "passed",
+      "title": "M3-D06 real PostgreSQL lock wait crosses deadline; eligibility uses post-lock clock, not request arrival",
+      "duration": 2049.6114,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-H01 new runtime and database connection restore committed state, assignment, deadline and receipt",
+      "status": "passed",
+      "title": "M3-H01 new runtime and database connection restore committed state, assignment, deadline and receipt",
+      "duration": 266.03819999999905,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-H02 duplicate tab is read-only; expired lease changes epoch and rejects old writer",
+      "status": "passed",
+      "title": "M3-H02 duplicate tab is read-only; expired lease changes epoch and rejects old writer",
+      "duration": 192.0038999999997,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-H03 interruption holds writes, records unknown activity and never extends deadline; reconnect expires offline trial",
+      "status": "passed",
+      "title": "M3-H03 interruption holds writes, records unknown activity and never extends deadline; reconnect expires offline trial",
+      "duration": 234.3145000000004,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-H04 clock regression records uncertainty and blocks mutation without inventing elapsed activity",
+      "status": "passed",
+      "title": "M3-H04 clock regression records uncertainty and blocks mutation without inventing elapsed activity",
+      "duration": 197.60610000000088,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-H05 withdrawal closes running trial as missing, retains assignment and marks unstarted trials",
+      "status": "passed",
+      "title": "M3-H05 withdrawal closes running trial as missing, retains assignment and marks unstarted trials",
+      "duration": 179.3682000000008,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-H06 technical abort is missing; later technical exception cannot overwrite an accepted outcome",
+      "status": "passed",
+      "title": "M3-H06 technical abort is missing; later technical exception cannot overwrite an accepted outcome",
+      "duration": 364.73139999999876,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-H07 withdrawal after expired deadline preserves legitimate timeout rather than rewriting missing",
+      "status": "passed",
+      "title": "M3-H07 withdrawal after expired deadline preserves legitimate timeout rather than rewriting missing",
+      "duration": 191.6898000000001,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-F02 injected AFTER_SUBMISSION_INSERT fault rolls back entire closure, event and receipt; uncertainty audit survives",
+      "status": "passed",
+      "title": "M3-F02 injected AFTER_SUBMISSION_INSERT fault rolls back entire closure, event and receipt; uncertainty audit survives",
+      "duration": 186.41650000000118,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-F02 injected AFTER_VALIDATOR_REPORT_INSERT fault rolls back entire closure, event and receipt; uncertainty audit survives",
+      "status": "passed",
+      "title": "M3-F02 injected AFTER_VALIDATOR_REPORT_INSERT fault rolls back entire closure, event and receipt; uncertainty audit survives",
+      "duration": 189.4509999999991,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-F02 injected AFTER_DOMAIN_EVENT fault rolls back entire closure, event and receipt; uncertainty audit survives",
+      "status": "passed",
+      "title": "M3-F02 injected AFTER_DOMAIN_EVENT fault rolls back entire closure, event and receipt; uncertainty audit survives",
+      "duration": 215.32330000000002,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-F02 injected BEFORE_RECEIPT fault rolls back entire closure, event and receipt; uncertainty audit survives",
+      "status": "passed",
+      "title": "M3-F02 injected BEFORE_RECEIPT fault rolls back entire closure, event and receipt; uncertainty audit survives",
+      "duration": 203.66200000000026,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-F03 revision insert fault cannot leave an orphan revision or advanced pointer",
+      "status": "passed",
+      "title": "M3-F03 revision insert fault cannot leave an orphan revision or advanced pointer",
+      "duration": 175.72420000000056,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-F04 database forbids immutable edits/deletes, reassignment, timer reset, reopening and orphan terminal state",
+      "status": "passed",
+      "title": "M3-F04 database forbids immutable edits/deletes, reassignment, timer reset, reopening and orphan terminal state",
+      "duration": 162.8127000000004,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-F05 event verifier rejects payload/hash/sequence tampering",
+      "status": "passed",
+      "title": "M3-F05 event verifier rejects payload/hash/sequence tampering",
+      "duration": 153.6239000000005,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-G01 actor/mode/scenario/event forgery, missing human confirmation and cross-session trial are rejected",
+      "status": "passed",
+      "title": "M3-G01 actor/mode/scenario/event forgery, missing human confirmation and cross-session trial are rejected",
+      "duration": 310.26240000000143,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-G02 test capabilities require isolated test mode; production runtime cannot be constructed",
+      "status": "passed",
+      "title": "M3-G02 test capabilities require isolated test mode; production runtime cannot be constructed",
+      "duration": 0.4367000000002008,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-G03 protected API authorizes own session, hides test artifacts/ground truth and redacts credentials",
+      "status": "passed",
+      "title": "M3-G03 protected API authorizes own session, hides test artifacts/ground truth and redacts credentials",
+      "duration": 406.3709999999992,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-G04 runtime routes absent by default/production, production flag fails closed and rate limit is bounded",
+      "status": "passed",
+      "title": "M3-G04 runtime routes absent by default/production, production flag fails closed and rate limit is bounded",
+      "duration": 198.82979999999952,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-I02 changed runtime source is held and audited; diagnostic recovery cannot silently score with a different manifest",
+      "status": "passed",
+      "title": "M3-I02 changed runtime source is held and audited; diagnostic recovery cannot silently score with a different manifest",
+      "duration": 250.91259999999966,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-H08 stale revision while running is rejected without changing the latest committed plan",
+      "status": "passed",
+      "title": "M3-H08 stale revision while running is rejected without changing the latest committed plan",
+      "duration": 226.54470000000038,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-D07 immediately before/after deadline uses server time under AT_OR_BEFORE",
+      "status": "passed",
+      "title": "M3-D07 immediately before/after deadline uses server time under AT_OR_BEFORE",
+      "duration": 395.28629999999976,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-D07 immediately before/after deadline uses server time under STRICTLY_BEFORE",
+      "status": "passed",
+      "title": "M3-D07 immediately before/after deadline uses server time under STRICTLY_BEFORE",
+      "duration": 392.172700000001,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    },
+    {
+      "ancestorTitles": [
+        "M3 safety and concurrency — real PostgreSQL, synthetic QA only"
+      ],
+      "fullName": "M3 safety and concurrency — real PostgreSQL, synthetic QA only M3-I01 preserved protocol, Phase 1/2 reports, historical migration, validator and contracts retain baseline SHA-256",
+      "status": "passed",
+      "title": "M3-I01 preserved protocol, Phase 1/2 reports, historical migration, validator and contracts retain baseline SHA-256",
+      "duration": 5.265400000000227,
+      "failureMessages": [],
+      "meta": {},
+      "tags": [],
+      "benchmarks": [],
+      "file": "integration/runtime-safety.test.ts"
+    }
+  ]
+}

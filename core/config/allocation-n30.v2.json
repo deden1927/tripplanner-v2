@@ -1,0 +1,186 @@
+{
+  "source": "docs/07_session_and_counterbalancing.md",
+  "status": "DRAFT",
+  "slots": [
+    {
+      "slot_id": "P01",
+      "mode_order": "ABC",
+      "scenario_order": "132",
+      "probe_template": "T1"
+    },
+    {
+      "slot_id": "P02",
+      "mode_order": "ABC",
+      "scenario_order": "213",
+      "probe_template": "T1"
+    },
+    {
+      "slot_id": "P03",
+      "mode_order": "ABC",
+      "scenario_order": "231",
+      "probe_template": "T2"
+    },
+    {
+      "slot_id": "P04",
+      "mode_order": "ABC",
+      "scenario_order": "312",
+      "probe_template": "T3"
+    },
+    {
+      "slot_id": "P05",
+      "mode_order": "ABC",
+      "scenario_order": "321",
+      "probe_template": "T4"
+    },
+    {
+      "slot_id": "P06",
+      "mode_order": "ACB",
+      "scenario_order": "132",
+      "probe_template": "T1"
+    },
+    {
+      "slot_id": "P07",
+      "mode_order": "ACB",
+      "scenario_order": "213",
+      "probe_template": "T2"
+    },
+    {
+      "slot_id": "P08",
+      "mode_order": "ACB",
+      "scenario_order": "231",
+      "probe_template": "T2"
+    },
+    {
+      "slot_id": "P09",
+      "mode_order": "ACB",
+      "scenario_order": "312",
+      "probe_template": "T3"
+    },
+    {
+      "slot_id": "P10",
+      "mode_order": "ACB",
+      "scenario_order": "321",
+      "probe_template": "T4"
+    },
+    {
+      "slot_id": "P11",
+      "mode_order": "BAC",
+      "scenario_order": "123",
+      "probe_template": "T1"
+    },
+    {
+      "slot_id": "P12",
+      "mode_order": "BAC",
+      "scenario_order": "132",
+      "probe_template": "T2"
+    },
+    {
+      "slot_id": "P13",
+      "mode_order": "BAC",
+      "scenario_order": "213",
+      "probe_template": "T3"
+    },
+    {
+      "slot_id": "P14",
+      "mode_order": "BAC",
+      "scenario_order": "312",
+      "probe_template": "T3"
+    },
+    {
+      "slot_id": "P15",
+      "mode_order": "BAC",
+      "scenario_order": "321",
+      "probe_template": "T4"
+    },
+    {
+      "slot_id": "P16",
+      "mode_order": "BCA",
+      "scenario_order": "123",
+      "probe_template": "T1"
+    },
+    {
+      "slot_id": "P17",
+      "mode_order": "BCA",
+      "scenario_order": "132",
+      "probe_template": "T2"
+    },
+    {
+      "slot_id": "P18",
+      "mode_order": "BCA",
+      "scenario_order": "213",
+      "probe_template": "T3"
+    },
+    {
+      "slot_id": "P19",
+      "mode_order": "BCA",
+      "scenario_order": "231",
+      "probe_template": "T4"
+    },
+    {
+      "slot_id": "P20",
+      "mode_order": "BCA",
+      "scenario_order": "321",
+      "probe_template": "T4"
+    },
+    {
+      "slot_id": "P21",
+      "mode_order": "CAB",
+      "scenario_order": "123",
+      "probe_template": "T1"
+    },
+    {
+      "slot_id": "P22",
+      "mode_order": "CAB",
+      "scenario_order": "132",
+      "probe_template": "T1"
+    },
+    {
+      "slot_id": "P23",
+      "mode_order": "CAB",
+      "scenario_order": "213",
+      "probe_template": "T2"
+    },
+    {
+      "slot_id": "P24",
+      "mode_order": "CAB",
+      "scenario_order": "312",
+      "probe_template": "T3"
+    },
+    {
+      "slot_id": "P25",
+      "mode_order": "CAB",
+      "scenario_order": "321",
+      "probe_template": "T4"
+    },
+    {
+      "slot_id": "P26",
+      "mode_order": "CBA",
+      "scenario_order": "123",
+      "probe_template": "T1"
+    },
+    {
+      "slot_id": "P27",
+      "mode_order": "CBA",
+      "scenario_order": "132",
+      "probe_template": "T2"
+    },
+    {
+      "slot_id": "P28",
+      "mode_order": "CBA",
+      "scenario_order": "213",
+      "probe_template": "T3"
+    },
+    {
+      "slot_id": "P29",
+      "mode_order": "CBA",
+      "scenario_order": "231",
+      "probe_template": "T4"
+    },
+    {
+      "slot_id": "P30",
+      "mode_order": "CBA",
+      "scenario_order": "321",
+      "probe_template": "T3"
+    }
+  ]
+}

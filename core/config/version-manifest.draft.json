@@ -1,0 +1,47 @@
+{
+  "content": {
+    "schema_version": "manifest-1",
+    "configuration": {
+      "content": {
+        "schema_version": "research-config-1",
+        "study_version_id": "study-development-gemini-v2-v1",
+        "app_version": "2.0.0-dev",
+        "scenario_version": "scenario-draft-v1",
+        "catalog_version": "catalog-draft-v1",
+        "ai_policy_version": "gemini-prototype-v2-v1",
+        "validator_version": "validator-m2-v1",
+        "instrument_version": "tlx-draft-v2-v1",
+        "experiment_phase": "core",
+        "status": "draft",
+        "environment": "development",
+        "approval_status": "UNAPPROVED",
+        "approval_record_hash": null,
+        "protocol_sha256": "9fe0c42f0a1ba3519b601c206179da62ec2c83633de720118e33a0cdc8f69ce1",
+        "main_study_enabled": false
+      },
+      "checksum": "b0867f4a4bd3b1b22c897908fe59bd30dd54b591736ab5409b6f2b2894e9724a"
+    },
+    "scenario_checksums": {
+      "S1": "09f0e6c8e16babf73a69fb945431e8b4d6840b22447ab09097b9c43ef6cb67ae",
+      "S2": "852543c4b0b6d31bbcb0b2aec509cd63dc4e1dd51bcfcb52821643c93727483c",
+      "S3": "30506a117b1aa1ccafd8e9890705e4510fe74d5f3518ba520c64ad010783215f",
+      "X": "1545dc7d0e56100a19d7fc4725a9cb9e3d89f03ee3533c4e0767d7e705ec13e0",
+      "Y": "0bebecabee628bde7a1a48b9679cd1af1efd2b270cce6edb0ff782a90c2935cf"
+    },
+    "dependency_lock_sha256": "0a6f0ef304521560168862bc237df1aecea5a96ffb5976d5c071171c9b118185",
+    "runtime_node": "24.22.3",
+    "package_manager": "npm@12.2.3",
+    "source_hashes": {
+      "validator": "a811b9f5bb292ddc1ca9cc8b9260c2a84e7622cfa8f4a7ea22c1ef9d7fc45024",
+      "scenario_engine": "afa13c1c0e7d58ba28b26811658ff44dfe62a41f4664d3ab3eb992b15030f29e",
+      "contracts": "9b53bdfc71860c73ba187ea72a53dcf7973814943257937cf20fd3319c23539e",
+      "public_contracts": "a256abc4287e160fe6304ba7e4e2c8be3dacd6de0a33bed19eb38a509d2340bf",
+      "domain": "12f139733a6e48c3b60582dac85bed8a6a21df26a6b035095c5ba59855d72a38",
+      "database_migration": "a1337d484c392446c4023f0b44415c6e9f8efdef8cecdec02af33fb8a1876413"
+    },
+    "status": "draft",
+    "approval_status": "UNAPPROVED",
+    "main_study_enabled": false
+  },
+  "checksum": "40a16f2749634a265c353bfab9d772d10928b5dd076b768951762e3063147bf8"
+}

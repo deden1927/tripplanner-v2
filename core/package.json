@@ -1,0 +1,74 @@
+{
+  "name": "human-ai-tripplanner-instrument",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": "24.22.1",
+    "npm": "12.2.3"
+  },
+  "packageManager": "npm@12.2.3",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --import tsx scripts/dev.ts",
+    "dev:api": "node --env-file-if-exists=.env --import tsx apps/api/src/server.ts",
+    "dev:web": "vite --config apps/web/vite.config.ts",
+    "local:start": "node --import tsx scripts/local/control.ts start",
+    "local:stop": "node --import tsx scripts/local/control.ts stop",
+    "local:check": "node --import tsx scripts/local/control.ts check",
+    "local:addresses": "node --import tsx scripts/local/control.ts addresses",
+    "test:m4:e2e": "playwright test --config playwright.m4.config.ts",
+    "build": "node --import tsx scripts/build.ts",
+    "build:participant": "vite build --config apps/web/vite.config.ts --mode production",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint apps packages database scripts tests *.ts",
+    "format": "prettier --write apps packages database scripts tests *.json *.ts *.mjs .prettierrc.json",
+    "format:check": "prettier --check apps packages database scripts tests *.json *.ts *.mjs .prettierrc.json",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "verify": "node --import tsx scripts/verify.ts",
+    "manifest": "node --import tsx scripts/generate-manifest.ts",
+    "scenarios:check": "node --import tsx scripts/check-scenarios.ts",
+    "schemas:generate": "node --import tsx scripts/generate-schemas.ts",
+    "db:local": "node --import tsx scripts/local-postgres.ts",
+    "db:migrate": "node --env-file-if-exists=.env --import tsx database/migrate.ts up",
+    "db:rollback": "node --env-file-if-exists=.env --import tsx database/migrate.ts down",
+    "db:seed": "node --env-file-if-exists=.env --import tsx database/seeds/drafts.ts"
+  },
+  "dependencies": {
+    "@js-temporal/polyfill": "0.5.1",
+    "fastify": "5.12.8",
+    "kysely": "0.29.9",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.10.1",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "embedded-postgres": "18.6.0-beta.19",
+    "esbuild": "0.28.2",
+    "eslint": "10.15.0",
+    "prettier": "3.10.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.73.0",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "@embedded-postgres/windows-x64@18.6.0-beta.19": true
+  }
+}
