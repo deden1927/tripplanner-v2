@@ -156179,8 +156179,13 @@ import { readFile as readFile6, stat as stat4 } from "node:fs/promises";
 import { extname, resolve as resolve5, sep } from "node:path";
 function hostingSettings(raw = process.env) {
   if (raw.HOSTING_MODE !== "true") return null;
+  const publicOrigin = (raw.PUBLIC_ORIGIN ?? "").trim().replace(/^["']|["']$/g, "").replace(/\/+$/, "");
+  if (!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(publicOrigin))
+    throw new Error(
+      `PUBLIC_ORIGIN_MUST_BE_HTTPS_ORIGIN: terbaca ${JSON.stringify(raw.PUBLIC_ORIGIN ?? null)}; contoh yang benar: https://trip.domainmu.com`
+    );
   const env2 = external_exports.object({
-    PUBLIC_ORIGIN: external_exports.string().regex(/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i, "PUBLIC_ORIGIN_MUST_BE_HTTPS_ORIGIN"),
+    PUBLIC_ORIGIN: external_exports.string(),
     DATABASE_URL: external_exports.string().regex(/^postgres(?:ql)?:\/\//, "DATABASE_URL_REQUIRED"),
     HOSTING_SECRET: external_exports.string().min(32, "HOSTING_SECRET_TOO_SHORT"),
     PORT: external_exports.coerce.number().int().min(1).max(65535).default(3e3),
@@ -156188,7 +156193,7 @@ function hostingSettings(raw = process.env) {
     WEB_DIR: external_exports.string().default("web")
   }).parse(raw);
   return {
-    publicOrigin: env2.PUBLIC_ORIGIN.toLowerCase(),
+    publicOrigin: publicOrigin.toLowerCase(),
     port: env2.PORT,
     host: env2.HOST,
     webDir: resolve5(env2.WEB_DIR)
