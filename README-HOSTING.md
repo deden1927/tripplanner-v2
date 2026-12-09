@@ -27,7 +27,7 @@ Tabel dibuat otomatis saat aplikasi pertama kali jalan.
      (karakter khusus di password harus di-encode: `@`→`%40`, `#`→`%23`, `/`→`%2F`, `:`→`%3A`)
    - `HOSTING_SECRET` dan `JEROUTER_ENCRYPTION_KEY`: buat di PowerShell laptop:
      ```powershell
-     -join ((48..57)+(97..122) | Get-Random -Count 40 | ForEach-Object {[char]$_})   # HOSTING_SECRET
+     $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); -join ($b | ForEach-Object { $_.ToString('x2') })   # HOSTING_SECRET
      $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)   # JEROUTER_ENCRYPTION_KEY
      ```
    **Simpan cadangan `.env`** di tempat aman. Tanpa `JEROUTER_ENCRYPTION_KEY` yang sama, kunci JE Router tersimpan tidak bisa dibuka; `HOSTING_SECRET` jangan diganti setelah ada peserta.
