@@ -156184,20 +156184,47 @@ function hostingSettings(raw = process.env) {
     throw new Error(
       `PUBLIC_ORIGIN_MUST_BE_HTTPS_ORIGIN: terbaca ${JSON.stringify(raw.PUBLIC_ORIGIN ?? null)}; contoh yang benar: https://trip.domainmu.com`
     );
+  const databaseUrl = hostingDatabaseUrl(raw);
   const env2 = external_exports.object({
     PUBLIC_ORIGIN: external_exports.string(),
-    DATABASE_URL: external_exports.string().regex(/^postgres(?:ql)?:\/\//, "DATABASE_URL_REQUIRED"),
     HOSTING_SECRET: external_exports.string().min(32, "HOSTING_SECRET_TOO_SHORT"),
     PORT: external_exports.coerce.number().int().min(1).max(65535).default(3e3),
     HOST: external_exports.string().default("127.0.0.1"),
     WEB_DIR: external_exports.string().default("web")
   }).parse(raw);
   return {
+    databaseUrl,
     publicOrigin: publicOrigin.toLowerCase(),
     port: env2.PORT,
     host: env2.HOST,
     webDir: resolve5(env2.WEB_DIR)
   };
+}
+function hostingDatabaseUrl(raw) {
+  const v2 = (key) => (raw[key] ?? "").trim();
+  if (v2("DB_USER") || v2("DB_NAME")) {
+    for (const key of ["DB_USER", "DB_PASSWORD", "DB_NAME"])
+      if (!v2(key)) throw new Error(`DATABASE_CONFIG_INVALID: ${key} kosong di .env`);
+    const host = v2("DB_HOST") || "localhost";
+    const port = v2("DB_PORT") || "5432";
+    const e3 = encodeURIComponent;
+    return `postgresql://${e3(v2("DB_USER"))}:${e3(raw.DB_PASSWORD)}@${host}:${port}/${e3(v2("DB_NAME"))}`;
+  }
+  const text = v2("DATABASE_URL");
+  let url2;
+  try {
+    url2 = new URL(text);
+  } catch {
+  }
+  if (!url2 || !/^postgres(?:ql)?:$/.test(url2.protocol) || !url2.username || url2.pathname.length < 2)
+    throw new Error(
+      "DATABASE_CONFIG_INVALID: DATABASE_URL tidak terbaca " + JSON.stringify({
+        user: url2?.username || null,
+        host: url2?.hostname || null,
+        database: url2?.pathname.slice(1) || null
+      }) + ". Jika password berisi karakter khusus (@ # / ? % :), pakai DB_USER, DB_PASSWORD, DB_NAME terpisah."
+    );
+  return text;
 }
 var types4 = {
   ".html": "text/html; charset=utf-8",
@@ -156249,7 +156276,7 @@ var config2 = configuration();
 var coreRoot = resolve6("core");
 await mkdir2("config", { recursive: true });
 await writeFile3("config/runtime-public.json", JSON.stringify(config2.publicConfig, null, 2));
-var dbUrl = process.env.DATABASE_URL ?? "";
+var dbUrl = hosting?.databaseUrl ?? process.env.DATABASE_URL ?? "";
 if (!hosting && !/^postgresql:\/\/[^@]+@127\.0\.0\.1:\d+\/tripplanner_v2_(?:dev|test)$/.test(dbUrl))
   throw new Error("V2_SEPARATE_LOOPBACK_DATABASE_REQUIRED");
 var db = createDatabase(dbUrl);

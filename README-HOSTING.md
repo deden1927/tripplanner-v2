@@ -23,8 +23,9 @@ Tabel dibuat otomatis saat aplikasi pertama kali jalan.
    Alternatif tanpa Git: upload `tripplanner-hosting.zip` lewat File Manager ke `/home/userCpanel/tripplanner`, lalu Extract.
 3. Salin `.env.example` menjadi `.env`, lalu isi:
    - `PUBLIC_ORIGIN` = `https://trip.domainmu.com` (persis, tanpa `/` di akhir)
-   - `DATABASE_URL` = `postgresql://USER:PASSWORD@localhost:5432/NAMA_DATABASE`
-     (karakter khusus di password harus di-encode: `@`→`%40`, `#`→`%23`, `/`→`%2F`, `:`→`%3A`)
+   - `DB_USER`, `DB_NAME`: nama lengkap dengan awalan user cPanel; `DB_HOST=localhost`, `DB_PORT=5432`
+   - `DB_PASSWORD='password'`: **bungkus dengan tanda kutip tunggal** (tanpa kutip, `#` dianggap komentar). Tidak perlu encode karakter khusus.
+     (Alternatif: satu baris `DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/NAMA_DATABASE`, dengan karakter khusus di-encode.)
    - `HOSTING_SECRET` dan `JEROUTER_ENCRYPTION_KEY`: buat di PowerShell laptop:
      ```powershell
      $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); -join ($b | ForEach-Object { $_.ToString('x2') })   # HOSTING_SECRET
