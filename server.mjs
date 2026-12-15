@@ -153001,8 +153001,21 @@ var RuntimeSourceFiles = [
   "scripts/local/config.ts",
   "scripts/local/supervisor.ts"
 ];
-async function runtimeResources(root, policy, localTreatments = false) {
+var loaded = /* @__PURE__ */ new Map();
+function runtimeResources(root, policy, localTreatments = false) {
   RuntimePolicySchema.parse(policy);
+  const key = `${root}
+${checksum(policy)}
+${localTreatments}`;
+  let result2 = loaded.get(key);
+  if (!result2) {
+    result2 = loadRuntimeResources(root, policy, localTreatments);
+    loaded.set(key, result2);
+    result2.catch(() => loaded.delete(key));
+  }
+  return result2;
+}
+async function loadRuntimeResources(root, policy, localTreatments) {
   const raw = JSON.parse(
     await readFile4(`${root}/config/allocation-n30.v2.json`, "utf8")
   );
@@ -155940,6 +155953,7 @@ function researchExport(data, name, { named = false, audit = false, scope = "QA"
   const names = [
     ...new Set(data.participants.flatMap((p2) => p2.participant_name ? [p2.participant_name] : []))
   ].sort((a2, b2) => b2.length - a2.length).map((n2) => namePattern(n2, "giu"));
+  const anyName = names.length ? new RegExp(names.map((p2) => `(?:${p2.source})`).join("|"), "giu") : null;
   const inScope = (row) => scope === "QA" ? qaScopes.some((value) => value === row.data_scope) : row.data_scope === scope;
   const visible = (row) => inScope(row) && (audit || row.exclusion_status !== "EXCLUDED");
   const map2 = {
@@ -155970,7 +155984,7 @@ function researchExport(data, name, { named = false, audit = false, scope = "QA"
   if (["exclusions", "management_audit"].includes(name) && !audit) return null;
   const clean = (value, key = "") => {
     if (typeof value === "string" && !/(?:_id|_hash|_checksum|_version|_status|^data_scope)$/.test(key))
-      return named ? value : names.reduce((s3, p2) => s3.replace(p2, "[nama disamarkan]"), value);
+      return named || !anyName ? value : value.replace(anyName, "[nama disamarkan]");
     if (Array.isArray(value)) return value.map((v2) => clean(v2, key));
     if (value && typeof value === "object" && !(value instanceof Date))
       return Object.fromEntries(
@@ -155980,6 +155994,15 @@ function researchExport(data, name, { named = false, audit = false, scope = "QA"
   };
   const selected = map2[name];
   const studyIds = new Set(data.participants.filter(inScope).map((p2) => p2.cohort_id));
+  const studyConfigurations = clean(
+    data.studies.filter((s3) => studyIds.has(s3.cohort_id)).map((s3) => ({
+      study_id: s3.study_id,
+      config_hash: s3.config_hash,
+      configuration: s3.content
+    })),
+    "study_configurations"
+  );
+  const exportedAt = (/* @__PURE__ */ new Date()).toISOString();
   return selected.map((row) => {
     const record2 = row;
     const participant = data.participants.find((p2) => p2.participant_id === record2.participant_id);
@@ -155996,31 +156019,38 @@ function researchExport(data, name, { named = false, audit = false, scope = "QA"
         "review_ai_wait_overlap_ms"
       ].map((key) => [key, null])
     ) : {};
-    return clean({
-      ...record2,
-      ...metrics,
-      ...named && participant ? { participant_name: participant.participant_name } : {},
-      export_scope: scope === "QA" ? "DEVELOPMENT_QA_ONLY" : scope,
-      exported_at: (/* @__PURE__ */ new Date()).toISOString(),
-      study_configurations: data.studies.filter((s3) => studyIds.has(s3.cohort_id)).map((s3) => ({
-        study_id: s3.study_id,
-        config_hash: s3.config_hash,
-        configuration: s3.content
-      }))
-    });
+    return {
+      ...clean({
+        ...record2,
+        ...metrics,
+        ...named && participant ? { participant_name: participant.participant_name } : {},
+        export_scope: scope === "QA" ? "DEVELOPMENT_QA_ONLY" : scope,
+        exported_at: exportedAt
+      }),
+      study_configurations: studyConfigurations
+    };
   });
 }
 function csv(rows) {
   if (!rows.length) return "\uFEFFempty\r\n";
   const keys = [...new Set(rows.flatMap(Object.keys))];
-  const cell = (v2) => {
-    let s3 = v2 === null || v2 === void 0 ? "" : typeof v2 === "object" ? JSON.stringify(v2) : String(v2);
+  const last = /* @__PURE__ */ new Map();
+  const json5 = (v2, key) => {
+    const hit = last.get(key);
+    if (hit?.[0] === v2) return hit[1];
+    const s3 = JSON.stringify(v2);
+    last.set(key, [v2, s3]);
+    return s3;
+  };
+  const cell = (v2, key = "") => {
+    let s3 = v2 === null || v2 === void 0 ? "" : typeof v2 === "object" ? json5(v2, key) : String(v2);
     if (/^[=+@\-\t\r]/.test(s3)) s3 = "'" + s3;
     return '"' + s3.replaceAll('"', '""') + '"';
   };
-  return "\uFEFF" + [keys.map(cell).join(","), ...rows.map((r3) => keys.map((k2) => cell(r3[k2])).join(","))].join(
-    "\r\n"
-  );
+  return "\uFEFF" + [
+    keys.map((k2) => cell(k2)).join(","),
+    ...rows.map((r3) => keys.map((k2) => cell(r3[k2], k2)).join(","))
+  ].join("\r\n");
 }
 
 // backend/management.ts
