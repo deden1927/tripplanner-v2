@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { beforeAll, afterAll, describe, it, expect } from 'vitest';
+import { beforeAll, afterAll, describe, it, expect, vi } from 'vitest';
 import { sql } from 'kysely';
 import { startTestPostgres } from './postgres.js';
 import { createDatabase, initialize } from '../backend/db.js';
@@ -13,7 +13,13 @@ import { PlanSelectionsSchema } from '../core/packages/shared-contracts/src/runt
 import { PublicScenarioSchema } from '../core/packages/shared-contracts/src/index.js';
 import { emptySelections } from '../core/packages/domain/src/trip-summary.js';
 import { verifyEventChain } from '../core/packages/session-runtime/src/audit.js';
-import { researchData, researchExport, csv, semanticChange } from '../backend/research.js';
+import {
+  researchData,
+  researchExport,
+  researchCsv,
+  csv,
+  semanticChange,
+} from '../backend/research.js';
 import { applyManagement, managementPreview } from '../backend/management.js';
 import type { Selection } from '../shared/management.js';
 import { rawTlx, TlxSchema } from '../shared/contracts.js';
@@ -592,6 +598,22 @@ describe('V2 real PostgreSQL, TEST_ONLY_MOCK — no live Gemini claim', () => {
     expect(csv(researchExport(data, 'participants', { named: true })!)).toContain(
       'Warga Fiktif QA',
     );
+    // Both files carry exported_at, so the clock is frozen while the two are produced.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    for (const name of ['participants', 'trial_results', 'tlx', 'events', 'chat', 'exclusions'])
+      for (const options of [{}, { named: true, audit: true }]) {
+        const rows = researchExport(data, name, options);
+        const file = researchCsv(data, name, options);
+        if (!rows) {
+          expect(file).toBeNull();
+          continue;
+        }
+        let streamed = '';
+        for await (const chunk of file!) streamed += chunk;
+        expect(streamed).toBe(csv(rows));
+      }
+    vi.useRealTimers();
+    expect(researchCsv(data, 'nope')).toBeNull();
     const event = data.events.find((e) => e.participant_id === casualty && e.trial_id)!;
     const logs: Selection = { category: 'events', scope: 'selected', ids: [event.event_id] };
     const auditedBefore = await db
@@ -925,7 +947,9 @@ it('fills every 30-slot cohort, reuses purged slots, then opens the next cohort 
   const orders = await db
     .selectFrom('assignments')
     .innerJoin('allocation_slots as slot', (j) =>
-      j.onRef('slot.cohort_id', '=', 'assignments.cohort_id').onRef('slot.slot_id', '=', 'assignments.slot_id'),
+      j
+        .onRef('slot.cohort_id', '=', 'assignments.cohort_id')
+        .onRef('slot.slot_id', '=', 'assignments.slot_id'),
     )
     .select('slot.mode_order')
     .where('assignments.cohort_id', '=', full.cohort_id)
