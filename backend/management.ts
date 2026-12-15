@@ -99,7 +99,8 @@ async function purgeSubject(tx: Tx, participantId: string) {
     .select('proposal_id')
     .where('trial_id', 'in', trials);
 
-  // A removed assignment must never turn its slot into a new assignment opportunity.
+  // Records which slots a purge freed. The slot itself is offered to the next participant, so
+  // the cohort can still reach its 30 balanced orders.
   await tx
     .insertInto('v2_retired_slots')
     .columns(['cohort_id', 'slot_id'])

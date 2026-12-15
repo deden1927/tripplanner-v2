@@ -153292,14 +153292,26 @@ var SessionRuntime = class {
         "PARTICIPANT_COHORT_MISMATCH"
       );
       if (participant) requireValue(participant.status === "ACTIVE", "PARTICIPANT_WITHDRAWN");
-      let slots = tx.selectFrom("allocation_slots as s").leftJoin(
+      const assets = await runtimeResources(
+        this.options.root,
+        RuntimePolicySchema.parse(cohort.policy),
+        this.options.localTreatments
+      );
+      requireValue(
+        assets.parent.checksum === cohort.manifest_checksum && assets.allocation.allocation_checksum === cohort.allocation_checksum,
+        "COHORT_VERSION_INCOMPATIBLE"
+      );
+      await tx.insertInto("runtime_manifests").values({
+        checksum: assets.runtimeManifest.checksum,
+        parent_manifest_checksum: assets.parent.checksum,
+        allocation_checksum: assets.allocation.allocation_checksum,
+        content: json3(assets.runtimeManifest.content)
+      }).onConflict((oc) => oc.column("checksum").doNothing()).execute();
+      const runtimeManifestChecksum = assets.runtimeManifest.checksum;
+      const slot = await tx.selectFrom("allocation_slots as s").leftJoin(
         "assignments as a",
         (join) => join.onRef("a.cohort_id", "=", "s.cohort_id").onRef("a.slot_id", "=", "s.slot_id")
-      ).select(["s.slot_id", "s.mode_order", "s.scenario_order", "s.probe_template"]).where("s.cohort_id", "=", cohortId).where("a.assignment_id", "is", null).orderBy("s.position");
-      if (this.options.developmentForms) slots = slots.where((eb) => eb.not(eb.exists(
-        eb.selectFrom("v2_retired_slots as r").select("r.slot_id").whereRef("r.cohort_id", "=", "s.cohort_id").whereRef("r.slot_id", "=", "s.slot_id")
-      )));
-      const slot = await slots.executeTakeFirst();
+      ).select(["s.slot_id", "s.mode_order", "s.scenario_order", "s.probe_template"]).where("s.cohort_id", "=", cohortId).where("a.assignment_id", "is", null).orderBy("s.position").executeTakeFirst();
       requireValue(slot, "ALLOCATION_POOL_EXHAUSTED");
       const now = await this.now(tx);
       if (!participant)
@@ -153324,7 +153336,7 @@ var SessionRuntime = class {
         cohort_id: cohortId,
         study_version_id: cohort.study_version_id,
         manifest_checksum: cohort.manifest_checksum,
-        runtime_manifest_checksum: cohort.runtime_manifest_checksum,
+        runtime_manifest_checksum: runtimeManifestChecksum,
         stage: "CONSENT",
         stage_revision: 0,
         lease_client_id: null,
@@ -153370,7 +153382,7 @@ var SessionRuntime = class {
           ...condition,
           study_version_id: cohort.study_version_id,
           manifest_checksum: cohort.manifest_checksum,
-          runtime_manifest_checksum: cohort.runtime_manifest_checksum,
+          runtime_manifest_checksum: runtimeManifestChecksum,
           scenario_checksum: pack.checksum,
           validator_version: config3.validator_version,
           scenario_version: config3.scenario_version,
@@ -154612,25 +154624,39 @@ var ResearchService = class {
     this.enrollmentConfig = savedConfig || this.config;
     return this.openCohort(this.enrollmentConfig);
   }
-  async openCohort(profile) {
+  // Cohorts that new participants may join: same AI configuration, study manifest and slot
+  // design. Cohorts opened by an earlier deploy qualify; their new sessions run on current code.
+  async compatibleStudies(profile) {
     const assets = await runtimeResources(
       this.root,
       (await Promise.resolve().then(() => (init_runtime(), runtime_exports))).DraftRuntimePolicy
     );
-    let study = await this.db.selectFrom("v2_studies").innerJoin("runtime_cohorts", "runtime_cohorts.cohort_id", "v2_studies.cohort_id").selectAll("v2_studies").where("config_hash", "=", profile.configHash).where("runtime_cohorts.runtime_manifest_checksum", "=", assets.runtimeManifest.checksum).orderBy("v2_studies.created_at", "desc").orderBy("v2_studies.study_id", "desc").executeTakeFirst();
+    return this.db.selectFrom("v2_studies").innerJoin("runtime_cohorts", "runtime_cohorts.cohort_id", "v2_studies.cohort_id").selectAll("v2_studies").where("config_hash", "=", profile.configHash).where("runtime_cohorts.manifest_checksum", "=", assets.parent.checksum).where("runtime_cohorts.allocation_checksum", "=", assets.allocation.allocation_checksum);
+  }
+  async openCohort(profile) {
+    let study = await (await this.compatibleStudies(profile)).orderBy("v2_studies.created_at", "desc").orderBy("v2_studies.study_id", "desc").executeTakeFirst();
     if (!study) study = await this.createQaCohort(void 0, profile);
     this.activeStudy = study.study_id;
     return study;
   }
-  // A cohort holds 30 balanced slots. Once they are used, enrollment continues in the next
-  // cohort; the researcher picks which participants to analyse. Another app process may have
-  // opened that cohort already, so reuse the newest one before creating another.
-  async nextCohort(fullStudyId) {
-    const latest = await this.openCohort(this.enrollmentConfig);
-    if (latest.study_id !== fullStudyId) return latest;
-    return this.createQaCohort(
-      "Otomatis: 30 slot gelombang sebelumnya terisi, pendaftaran berlanjut ke gelombang baru."
+  // Each cohort holds 30 balanced slots. Enrollment fills the oldest cohort that still has a free
+  // slot (a purged participant frees theirs) and opens a new cohort only when all are full, so
+  // every cohort ends with 30 participants evenly spread over the A/B/C orders. The database is
+  // read each time because another app process may have filled or opened cohorts meanwhile.
+  async studyWithOpenSlot() {
+    const open3 = await (await this.compatibleStudies(this.enrollmentConfig)).where(
+      (eb) => eb.exists(
+        eb.selectFrom("allocation_slots as s").leftJoin(
+          "assignments as a",
+          (join) => join.onRef("a.cohort_id", "=", "s.cohort_id").onRef("a.slot_id", "=", "s.slot_id")
+        ).select("s.slot_id").whereRef("s.cohort_id", "=", "v2_studies.cohort_id").where("a.assignment_id", "is", null)
+      )
+    ).orderBy("v2_studies.created_at", "asc").orderBy("v2_studies.study_id", "asc").executeTakeFirst();
+    const study = open3 ?? await this.createQaCohort(
+      "Otomatis: semua slot gelombang sebelumnya terisi, pendaftaran berlanjut ke gelombang baru."
     );
+    this.activeStudy = study.study_id;
+    return study;
   }
   async assertAiChangeAllowed() {
     const active = await this.db.selectFrom("v2_enrollments").innerJoin("sessions", "sessions.session_id", "v2_enrollments.session_id").select("sessions.session_id").where("sessions.stage", "not in", closedStages).executeTakeFirst();
@@ -154757,7 +154783,7 @@ var ResearchService = class {
     const hex3 = bytes.toString("hex");
     const id = `${hex3.slice(0, 8)}-${hex3.slice(8, 12)}-${hex3.slice(12, 16)}-${hex3.slice(16, 20)}-${hex3.slice(20)}`;
     const previous = await this.db.selectFrom("v2_enrollments").select("study_id").where("participant_id", "=", id).executeTakeFirst();
-    let study = await this.db.selectFrom("v2_studies").selectAll().where("study_id", "=", previous?.study_id ?? this.activeStudy).executeTakeFirstOrThrow();
+    let study = previous ? await this.db.selectFrom("v2_studies").selectAll().where("study_id", "=", previous.study_id).executeTakeFirstOrThrow() : await this.studyWithOpenSlot();
     let assigned;
     for (let attempt = 0; ; attempt++) {
       try {
@@ -154766,7 +154792,7 @@ var ResearchService = class {
       } catch (error62) {
         const full = error62 instanceof FoundationError && error62.code === "ALLOCATION_POOL_EXHAUSTED";
         if (!full || previous || attempt >= 2) throw error62;
-        study = await this.nextCohort(study.study_id);
+        study = await this.studyWithOpenSlot();
       }
     }
     const credential = await this.runtime.issueCredential(assigned.session_id);

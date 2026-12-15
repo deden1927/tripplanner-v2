@@ -315,7 +315,33 @@ export class SessionRuntime {
         'PARTICIPANT_COHORT_MISMATCH',
       );
       if (participant) requireValue(participant.status === 'ACTIVE', 'PARTICIPANT_WITHDRAWN');
-      let slots = tx
+      // A new session runs on the code deployed now, so it is pinned to the current runtime
+      // manifest even when its cohort was opened by an earlier deploy. The cohort's slot design
+      // and study manifest must still match, which keeps its 30 orders balanced.
+      const assets = await runtimeResources(
+        this.options.root,
+        RuntimePolicySchema.parse(cohort.policy),
+        this.options.localTreatments,
+      );
+      requireValue(
+        assets.parent.checksum === cohort.manifest_checksum &&
+          assets.allocation.allocation_checksum === cohort.allocation_checksum,
+        'COHORT_VERSION_INCOMPATIBLE',
+      );
+      await tx
+        .insertInto('runtime_manifests')
+        .values({
+          checksum: assets.runtimeManifest.checksum,
+          parent_manifest_checksum: assets.parent.checksum,
+          allocation_checksum: assets.allocation.allocation_checksum,
+          content: json(assets.runtimeManifest.content),
+        })
+        .onConflict((oc) => oc.column('checksum').doNothing())
+        .execute();
+      const runtimeManifestChecksum = assets.runtimeManifest.checksum;
+      // A slot whose participant was purged has no assignment left and is offered again, so the
+      // cohort still ends with its 30 balanced orders.
+      const slot = await tx
         .selectFrom('allocation_slots as s')
         .leftJoin('assignments as a', (join) =>
           join.onRef('a.cohort_id', '=', 's.cohort_id').onRef('a.slot_id', '=', 's.slot_id'),
@@ -323,11 +349,8 @@ export class SessionRuntime {
         .select(['s.slot_id', 's.mode_order', 's.scenario_order', 's.probe_template'])
         .where('s.cohort_id', '=', cohortId)
         .where('a.assignment_id', 'is', null)
-        .orderBy('s.position');
-      if (this.options.developmentForms) slots = slots.where((eb) => eb.not(eb.exists(
-        eb.selectFrom('v2_retired_slots as r').select('r.slot_id').whereRef('r.cohort_id','=','s.cohort_id').whereRef('r.slot_id','=','s.slot_id'),
-      )));
-      const slot = await slots.executeTakeFirst();
+        .orderBy('s.position')
+        .executeTakeFirst();
       requireValue(slot, 'ALLOCATION_POOL_EXHAUSTED');
       const now = await this.now(tx);
       if (!participant)
@@ -361,7 +384,7 @@ export class SessionRuntime {
           cohort_id: cohortId,
           study_version_id: cohort.study_version_id,
           manifest_checksum: cohort.manifest_checksum,
-          runtime_manifest_checksum: cohort.runtime_manifest_checksum,
+          runtime_manifest_checksum: runtimeManifestChecksum,
           stage: 'CONSENT',
           stage_revision: 0,
           lease_client_id: null,
@@ -420,7 +443,7 @@ export class SessionRuntime {
             ...condition,
             study_version_id: cohort.study_version_id,
             manifest_checksum: cohort.manifest_checksum,
-            runtime_manifest_checksum: cohort.runtime_manifest_checksum,
+            runtime_manifest_checksum: runtimeManifestChecksum,
             scenario_checksum: pack.checksum,
             validator_version: config.validator_version,
             scenario_version: config.scenario_version,

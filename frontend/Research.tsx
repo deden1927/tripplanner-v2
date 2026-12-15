@@ -732,8 +732,9 @@ export function Research({ onBack, request }: { onBack: () => void; request: Req
         </h2>
         {pending === 'cohort' ? (
           <p>
-            Pendaftaran berikutnya memakai gelombang baru dengan 30 slot seimbang. Sesi lama tetap
-            terhubung dengan gelombang masing-masing.
+            Gelombang baru dengan 30 slot seimbang akan disiapkan. Pendaftaran tetap mengisi slot
+            kosong di gelombang sebelumnya lebih dulu, lalu berlanjut ke gelombang ini. Sesi lama
+            tetap terhubung dengan gelombang masing-masing.
           </p>
         ) : closure ? (
           <p>

@@ -131,17 +131,23 @@ export class ResearchService {
     this.enrollmentConfig = savedConfig || this.config;
     return this.openCohort(this.enrollmentConfig);
   }
-  private async openCohort(profile: StudyConfig) {
+  // Cohorts that new participants may join: same AI configuration, study manifest and slot
+  // design. Cohorts opened by an earlier deploy qualify; their new sessions run on current code.
+  private async compatibleStudies(profile: StudyConfig) {
     const assets = await runtimeResources(
       this.root,
       (await import('../core/packages/shared-contracts/src/runtime.js')).DraftRuntimePolicy,
     );
-    let study = await this.db
+    return this.db
       .selectFrom('v2_studies')
       .innerJoin('runtime_cohorts', 'runtime_cohorts.cohort_id', 'v2_studies.cohort_id')
       .selectAll('v2_studies')
       .where('config_hash', '=', profile.configHash)
-      .where('runtime_cohorts.runtime_manifest_checksum', '=', assets.runtimeManifest.checksum)
+      .where('runtime_cohorts.manifest_checksum', '=', assets.parent.checksum)
+      .where('runtime_cohorts.allocation_checksum', '=', assets.allocation.allocation_checksum);
+  }
+  private async openCohort(profile: StudyConfig) {
+    let study = await (await this.compatibleStudies(profile))
       .orderBy('v2_studies.created_at', 'desc')
       .orderBy('v2_studies.study_id', 'desc')
       .executeTakeFirst();
@@ -149,15 +155,34 @@ export class ResearchService {
     this.activeStudy = study.study_id;
     return study;
   }
-  // A cohort holds 30 balanced slots. Once they are used, enrollment continues in the next
-  // cohort; the researcher picks which participants to analyse. Another app process may have
-  // opened that cohort already, so reuse the newest one before creating another.
-  private async nextCohort(fullStudyId: string) {
-    const latest = await this.openCohort(this.enrollmentConfig);
-    if (latest.study_id !== fullStudyId) return latest;
-    return this.createQaCohort(
-      'Otomatis: 30 slot gelombang sebelumnya terisi, pendaftaran berlanjut ke gelombang baru.',
-    );
+  // Each cohort holds 30 balanced slots. Enrollment fills the oldest cohort that still has a free
+  // slot (a purged participant frees theirs) and opens a new cohort only when all are full, so
+  // every cohort ends with 30 participants evenly spread over the A/B/C orders. The database is
+  // read each time because another app process may have filled or opened cohorts meanwhile.
+  private async studyWithOpenSlot() {
+    const open = await (await this.compatibleStudies(this.enrollmentConfig))
+      .where((eb) =>
+        eb.exists(
+          eb
+            .selectFrom('allocation_slots as s')
+            .leftJoin('assignments as a', (join) =>
+              join.onRef('a.cohort_id', '=', 's.cohort_id').onRef('a.slot_id', '=', 's.slot_id'),
+            )
+            .select('s.slot_id')
+            .whereRef('s.cohort_id', '=', 'v2_studies.cohort_id')
+            .where('a.assignment_id', 'is', null),
+        ),
+      )
+      .orderBy('v2_studies.created_at', 'asc')
+      .orderBy('v2_studies.study_id', 'asc')
+      .executeTakeFirst();
+    const study =
+      open ??
+      (await this.createQaCohort(
+        'Otomatis: semua slot gelombang sebelumnya terisi, pendaftaran berlanjut ke gelombang baru.',
+      ));
+    this.activeStudy = study.study_id;
+    return study;
   }
   private async assertAiChangeAllowed() {
     const active = await this.db
@@ -349,11 +374,13 @@ export class ResearchService {
       .select('study_id')
       .where('participant_id', '=', id)
       .executeTakeFirst();
-    let study = await this.db
-      .selectFrom('v2_studies')
-      .selectAll()
-      .where('study_id', '=', previous?.study_id ?? this.activeStudy)
-      .executeTakeFirstOrThrow();
+    let study = previous
+      ? await this.db
+          .selectFrom('v2_studies')
+          .selectAll()
+          .where('study_id', '=', previous.study_id)
+          .executeTakeFirstOrThrow()
+      : await this.studyWithOpenSlot();
     let assigned: Awaited<ReturnType<SessionRuntime['assignSynthetic']>>;
     for (let attempt = 0; ; attempt++) {
       try {
@@ -363,7 +390,7 @@ export class ResearchService {
         const full =
           error instanceof FoundationError && error.code === 'ALLOCATION_POOL_EXHAUSTED';
         if (!full || previous || attempt >= 2) throw error;
-        study = await this.nextCohort(study.study_id);
+        study = await this.studyWithOpenSlot();
       }
     }
     const credential = await this.runtime.issueCredential(assigned.session_id);
