@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import Fastify from 'fastify';
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -14,7 +15,7 @@ import { apiKeyInput, jerouterProvider, routerConversation, routerModels } from 
 import { jeRouterUrl, routerErrors, routerOptions, routerScenario } from '../shared/jerouter.js';
 import { ResearchService } from './service.js';
 import { Common } from '../shared/contracts.js';
-import { researchData, researchExport, csv } from './research.js';
+import { researchData, researchCsv } from './research.js';
 import { managementPreview, applyManagement } from './management.js';
 import { CloseQaSession, Confirmation, Reason, Selection } from '../shared/management.js';
 import { testProvider } from '../tests/mock-provider.js';
@@ -25,10 +26,7 @@ const coreRoot = resolve('core');
 await mkdir('config', { recursive: true });
 await writeFile('config/runtime-public.json', JSON.stringify(config.publicConfig, null, 2));
 const dbUrl = hosting?.databaseUrl ?? process.env.DATABASE_URL ?? '';
-if (
-  !hosting &&
-  !/^postgresql:\/\/[^@]+@127\.0\.0\.1:\d+\/tripplanner_v2_(?:dev|test)$/.test(dbUrl)
-)
+if (!hosting && !/^postgresql:\/\/[^@]+@127\.0\.0\.1:\d+\/tripplanner_v2_(?:dev|test)$/.test(dbUrl))
   throw new Error('V2_SEPARATE_LOOPBACK_DATABASE_REQUIRED');
 // Shared hosting is slower than the local cluster, and a second app process may wait on the
 // migration lock while the first migrates, so hosting gets longer database timeouts.
@@ -81,8 +79,7 @@ function stageRouterDraft(session: string, key: string) {
   drafts.set(session, { key, timer: setTimeout(() => drafts.delete(session), 600000).unref() });
 }
 const app = Fastify({ logger: false, bodyLimit: 40000 });
-const origin =
-  hosting?.publicOrigin ?? process.env.QA_FRONTEND_ORIGIN ?? 'http://127.0.0.1:5175';
+const origin = hosting?.publicOrigin ?? process.env.QA_FRONTEND_ORIGIN ?? 'http://127.0.0.1:5175';
 const secureCookie = hosting ? '; Secure' : '';
 const dashboardUrl = new URL(origin);
 const secureDashboard =
@@ -483,16 +480,16 @@ app.get('/api/research/export/:name', async (req, reply) => {
       scope: z.enum(['QA', 'DEVELOPMENT_QA', 'AUTOMATED_QA']).default('QA'),
     })
     .parse(req.query);
-  const rows = researchExport(await researchSnapshot(), name, {
+  const file = researchCsv(await researchSnapshot(), name, {
     named: query.identity === 'named',
     audit: query.audit === 'true',
     scope: query.scope,
   });
-  if (!rows) return reply.code(404).send({ code: 'EXPORT_NOT_FOUND' });
+  if (!file) return reply.code(404).send({ code: 'EXPORT_NOT_FOUND' });
   reply
     .header('Content-Type', 'text/csv; charset=utf-8')
     .header('Content-Disposition', `attachment; filename="tripplanner-v2-${name}.csv"`);
-  return csv(rows);
+  return reply.send(Readable.from(file, { objectMode: false }));
 });
 let ticking = false;
 const timeout = setInterval(() => {

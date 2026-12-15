@@ -347,10 +347,17 @@ export async function researchData(db: Kysely<Database>) {
   };
 }
 export type ResearchData = Awaited<ReturnType<typeof researchData>>;
-export function researchExport(
+type ExportOptions = { named?: boolean; audit?: boolean; scope?: string };
+export function researchExport(data: ResearchData, name: string, options: ExportOptions = {}) {
+  const plan = exportPlan(data, name, options);
+  return plan && plan.selected.map(plan.row);
+}
+// Builds export rows one at a time, so a large export (all events) never holds every cleaned
+// row, or the whole CSV, in memory at once: on shared hosting that went over the memory limit.
+function exportPlan(
   data: ResearchData,
   name: string,
-  { named = false, audit = false, scope = 'QA' } = {},
+  { named = false, audit = false, scope = 'QA' }: ExportOptions,
 ) {
   const names = [
     ...new Set(data.participants.flatMap((p) => (p.participant_name ? [p.participant_name] : []))),
@@ -421,7 +428,7 @@ export function researchExport(
     'study_configurations',
   );
   const exportedAt = new Date().toISOString();
-  return selected.map((row) => {
+  const build = (row: unknown) => {
     const record = row as Record<string, unknown>;
     const participant = data.participants.find((p) => p.participant_id === record.participant_id);
     const metrics =
@@ -441,20 +448,31 @@ export function researchExport(
           )
         : {};
     return {
-      ...(clean({
-        ...record,
-        ...metrics,
-        ...(named && participant ? { participant_name: participant.participant_name } : {}),
-        export_scope: scope === 'QA' ? 'DEVELOPMENT_QA_ONLY' : scope,
-        exported_at: exportedAt,
-      }) as Record<string, unknown>),
-      study_configurations: studyConfigurations,
-    } as Record<string, unknown>;
+      ...record,
+      ...metrics,
+      ...(named && participant ? { participant_name: participant.participant_name } : {}),
+      export_scope: scope === 'QA' ? 'DEVELOPMENT_QA_ONLY' : scope,
+      exported_at: exportedAt,
+    };
+  };
+  const row = (value: unknown): Record<string, unknown> => ({
+    ...(clean(build(value)) as Record<string, unknown>),
+    study_configurations: studyConfigurations,
   });
+  // The CSV header needs every column up front, in the order csv() finds them in row(): each
+  // row's own columns, then study_configurations. clean() only ever drops participant_name.
+  const keys = () => {
+    const found = new Set<string>();
+    for (const value of selected) {
+      for (const key of Object.keys(build(value)))
+        if (named || key !== 'participant_name') found.add(key);
+      found.add('study_configurations');
+    }
+    return [...found];
+  };
+  return { selected: selected as unknown[], row, keys };
 }
-export function csv(rows: Record<string, unknown>[]) {
-  if (!rows.length) return '\uFEFFempty\r\n';
-  const keys = [...new Set(rows.flatMap(Object.keys))];
+function csvWriter(keys: string[]) {
   // Rows may share one object (study_configurations); remember the last one per column so it
   // is serialized once without keeping every row's JSON in memory.
   const last = new Map<string, [object, string]>();
@@ -470,11 +488,37 @@ export function csv(rows: Record<string, unknown>[]) {
     if (/^[=+@\-\t\r]/.test(s)) s = "'" + s;
     return '"' + s.replaceAll('"', '""') + '"';
   };
-  return (
-    '\uFEFF' +
-    [
-      keys.map((k) => cell(k)).join(','),
-      ...rows.map((r) => keys.map((k) => cell(r[k], k)).join(',')),
-    ].join('\r\n')
-  );
+  return {
+    header: '\uFEFF' + keys.map((k) => cell(k)).join(','),
+    line: (r: Record<string, unknown>) => keys.map((k) => cell(r[k], k)).join(','),
+  };
+}
+export function csv(rows: Record<string, unknown>[]) {
+  if (!rows.length) return '\uFEFFempty\r\n';
+  const { header, line } = csvWriter([...new Set(rows.flatMap(Object.keys))]);
+  return [header, ...rows.map(line)].join('\r\n');
+}
+// The same file as csv(researchExport(...)), produced in chunks: memory stays flat and the
+// server keeps answering participants between chunks.
+export function researchCsv(data: ResearchData, name: string, options: ExportOptions = {}) {
+  const plan = exportPlan(data, name, options);
+  if (!plan) return null;
+  return (async function* (): AsyncGenerator<string> {
+    if (!plan.selected.length) {
+      yield '\uFEFFempty\r\n';
+      return;
+    }
+    const { header, line } = csvWriter(plan.keys());
+    yield header;
+    for (let i = 0; i < plan.selected.length; i += 200) {
+      yield (
+        '\r\n' +
+        plan.selected
+          .slice(i, i + 200)
+          .map((r) => line(plan.row(r)))
+          .join('\r\n')
+      );
+      await new Promise((done) => setImmediate(done));
+    }
+  })();
 }

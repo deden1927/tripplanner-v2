@@ -50609,7 +50609,7 @@ var require_form_data = __commonJS({
   "node_modules/light-my-request/lib/form-data.js"(exports, module) {
     "use strict";
     var { randomUUID: randomUUID6 } = __require("node:crypto");
-    var { Readable: Readable2 } = __require("node:stream");
+    var { Readable: Readable3 } = __require("node:stream");
     var textEncoder;
     function isFormDataLike(payload) {
       return payload && typeof payload === "object" && typeof payload.append === "function" && typeof payload.delete === "function" && typeof payload.get === "function" && typeof payload.getAll === "function" && typeof payload.has === "function" && typeof payload.set === "function" && payload[Symbol.toStringTag] === "FormData";
@@ -50648,7 +50648,7 @@ Content-Type: ${value.type || "application/octet-stream"}\r
         }
         yield textEncoder.encode(`--${boundary}--`);
       }
-      const stream = Readable2.from(asyncIterator());
+      const stream = Readable3.from(asyncIterator());
       return {
         stream,
         contentType: `multipart/form-data; boundary=${boundary}`
@@ -50663,7 +50663,7 @@ Content-Type: ${value.type || "application/octet-stream"}\r
 var require_request2 = __commonJS({
   "node_modules/light-my-request/lib/request.js"(exports, module) {
     "use strict";
-    var { Readable: Readable2, addAbortSignal } = __require("node:stream");
+    var { Readable: Readable3, addAbortSignal } = __require("node:stream");
     var util = __require("node:util");
     var assert2 = __require("node:assert");
     var { createDeprecation } = require_process_warning();
@@ -50730,7 +50730,7 @@ var require_request2 = __commonJS({
       }
     }
     function Request3(options) {
-      Readable2.call(this, {
+      Readable3.call(this, {
         autoDestroy: false
       });
       const parsedURL = parseURL(options.url || options.path, options.query);
@@ -50887,7 +50887,7 @@ var require_request2 = __commonJS({
         }
       });
     }
-    util.inherits(Request3, Readable2);
+    util.inherits(Request3, Readable3);
     util.inherits(CustomRequest, Request3);
     Request3.prototype.destroy = function(error62) {
       if (this.destroyed || this._lightMyRequest.isDone) return;
@@ -51144,7 +51144,7 @@ var require_response = __commonJS({
   "node_modules/light-my-request/lib/response.js"(exports, module) {
     "use strict";
     var http3 = __require("node:http");
-    var { Writable, Readable: Readable2, addAbortSignal } = __require("node:stream");
+    var { Writable, Readable: Readable3, addAbortSignal } = __require("node:stream");
     var util = __require("node:util");
     var setCookie = require_set_cookie();
     function Response3(req, onEnd, reject) {
@@ -51152,7 +51152,7 @@ var require_response = __commonJS({
       this.isLightMyRequest = true;
       if (req._lightMyRequest?.payloadAsStream) {
         const read = this.emit.bind(this, "drain");
-        this._lightMyRequest = { headers: null, trailers: {}, stream: new Readable2({ read }) };
+        this._lightMyRequest = { headers: null, trailers: {}, stream: new Readable3({ read }) };
         const signal = req._lightMyRequest.signal;
         if (signal) {
           addAbortSignal(signal, this._lightMyRequest.stream);
@@ -51308,7 +51308,7 @@ var require_response = __commonJS({
         if (response._lightMyRequest.stream) {
           return response._lightMyRequest.stream;
         }
-        return Readable2.from(response._lightMyRequest.payloadChunks);
+        return Readable3.from(response._lightMyRequest.payloadChunks);
       };
       return res;
     }
@@ -101321,7 +101321,7 @@ var require_websocket = __commonJS({
     var querystring = __require("querystring");
     var tls = __require("tls");
     var { randomBytes: randomBytes5, createHash: createHash6 } = __require("crypto");
-    var { Duplex, Readable: Readable2 } = __require("stream");
+    var { Duplex, Readable: Readable3 } = __require("stream");
     var { URL: URL2 } = __require("url");
     var PerMessageDeflate2 = require_permessage_deflate();
     var Receiver2 = require_receiver();
@@ -103052,6 +103052,7 @@ var init_runtime = __esm({
 // backend/server.ts
 var import_fastify = __toESM(require_fastify(), 1);
 init_zod();
+import { Readable as Readable2 } from "node:stream";
 import { randomBytes as randomBytes4, createHash as createHash5, timingSafeEqual } from "node:crypto";
 import { readFile as readFile7, writeFile as writeFile3, mkdir as mkdir2 } from "node:fs/promises";
 import { resolve as resolve6 } from "node:path";
@@ -155949,21 +155950,21 @@ async function researchData(db2) {
     studies: await db2.selectFrom("v2_studies").selectAll().execute()
   };
 }
-function researchExport(data, name, { named = false, audit = false, scope = "QA" } = {}) {
+function exportPlan(data, name, { named = false, audit = false, scope = "QA" }) {
   const names = [
     ...new Set(data.participants.flatMap((p2) => p2.participant_name ? [p2.participant_name] : []))
   ].sort((a2, b2) => b2.length - a2.length).map((n2) => namePattern(n2, "giu"));
   const anyName = names.length ? new RegExp(names.map((p2) => `(?:${p2.source})`).join("|"), "giu") : null;
-  const inScope = (row) => scope === "QA" ? qaScopes.some((value) => value === row.data_scope) : row.data_scope === scope;
-  const visible = (row) => inScope(row) && (audit || row.exclusion_status !== "EXCLUDED");
+  const inScope = (row2) => scope === "QA" ? qaScopes.some((value) => value === row2.data_scope) : row2.data_scope === scope;
+  const visible = (row2) => inScope(row2) && (audit || row2.exclusion_status !== "EXCLUDED");
   const map2 = {
     participants: data.participants.filter(visible),
-    trial_results: data.results.filter(visible).map((row) => ({
-      ...row,
-      recovery_attempts: data.recovery.filter((r3) => r3.trial_id === row.trial_id && visible(r3)),
-      review_intervals: data.intervals.filter((r3) => r3.trial_id === row.trial_id && visible(r3)),
+    trial_results: data.results.filter(visible).map((row2) => ({
+      ...row2,
+      recovery_attempts: data.recovery.filter((r3) => r3.trial_id === row2.trial_id && visible(r3)),
+      review_intervals: data.intervals.filter((r3) => r3.trial_id === row2.trial_id && visible(r3)),
       technical_deviations: data.deviations.filter(
-        (r3) => r3.session_id === row.session_id && visible(r3)
+        (r3) => r3.session_id === row2.session_id && visible(r3)
       )
     })),
     tlx: data.tlx.filter(visible),
@@ -156003,8 +156004,8 @@ function researchExport(data, name, { named = false, audit = false, scope = "QA"
     "study_configurations"
   );
   const exportedAt = (/* @__PURE__ */ new Date()).toISOString();
-  return selected.map((row) => {
-    const record2 = row;
+  const build = (row2) => {
+    const record2 = row2;
     const participant = data.participants.find((p2) => p2.participant_id === record2.participant_id);
     const metrics = name === "trial_results" && record2.metrics_status === "INCOMPLETE_EXCLUDED_EVIDENCE" && !audit ? Object.fromEntries(
       [
@@ -156020,20 +156021,29 @@ function researchExport(data, name, { named = false, audit = false, scope = "QA"
       ].map((key) => [key, null])
     ) : {};
     return {
-      ...clean({
-        ...record2,
-        ...metrics,
-        ...named && participant ? { participant_name: participant.participant_name } : {},
-        export_scope: scope === "QA" ? "DEVELOPMENT_QA_ONLY" : scope,
-        exported_at: exportedAt
-      }),
-      study_configurations: studyConfigurations
+      ...record2,
+      ...metrics,
+      ...named && participant ? { participant_name: participant.participant_name } : {},
+      export_scope: scope === "QA" ? "DEVELOPMENT_QA_ONLY" : scope,
+      exported_at: exportedAt
     };
+  };
+  const row = (value) => ({
+    ...clean(build(value)),
+    study_configurations: studyConfigurations
   });
+  const keys = () => {
+    const found = /* @__PURE__ */ new Set();
+    for (const value of selected) {
+      for (const key of Object.keys(build(value)))
+        if (named || key !== "participant_name") found.add(key);
+      found.add("study_configurations");
+    }
+    return [...found];
+  };
+  return { selected, row, keys };
 }
-function csv(rows) {
-  if (!rows.length) return "\uFEFFempty\r\n";
-  const keys = [...new Set(rows.flatMap(Object.keys))];
+function csvWriter(keys) {
   const last = /* @__PURE__ */ new Map();
   const json5 = (v2, key) => {
     const hit = last.get(key);
@@ -156047,10 +156057,26 @@ function csv(rows) {
     if (/^[=+@\-\t\r]/.test(s3)) s3 = "'" + s3;
     return '"' + s3.replaceAll('"', '""') + '"';
   };
-  return "\uFEFF" + [
-    keys.map((k2) => cell(k2)).join(","),
-    ...rows.map((r3) => keys.map((k2) => cell(r3[k2], k2)).join(","))
-  ].join("\r\n");
+  return {
+    header: "\uFEFF" + keys.map((k2) => cell(k2)).join(","),
+    line: (r3) => keys.map((k2) => cell(r3[k2], k2)).join(",")
+  };
+}
+function researchCsv(data, name, options = {}) {
+  const plan = exportPlan(data, name, options);
+  if (!plan) return null;
+  return (async function* () {
+    if (!plan.selected.length) {
+      yield "\uFEFFempty\r\n";
+      return;
+    }
+    const { header, line } = csvWriter(plan.keys());
+    yield header;
+    for (let i3 = 0; i3 < plan.selected.length; i3 += 200) {
+      yield "\r\n" + plan.selected.slice(i3, i3 + 200).map((r3) => line(plan.row(r3))).join("\r\n");
+      await new Promise((done) => setImmediate(done));
+    }
+  })();
 }
 
 // backend/management.ts
@@ -156744,14 +156770,14 @@ app.get("/api/research/export/:name", async (req, reply) => {
     audit: external_exports.enum(["true", "false"]).default("false"),
     scope: external_exports.enum(["QA", "DEVELOPMENT_QA", "AUTOMATED_QA"]).default("QA")
   }).parse(req.query);
-  const rows = researchExport(await researchSnapshot(), name, {
+  const file2 = researchCsv(await researchSnapshot(), name, {
     named: query.identity === "named",
     audit: query.audit === "true",
     scope: query.scope
   });
-  if (!rows) return reply.code(404).send({ code: "EXPORT_NOT_FOUND" });
+  if (!file2) return reply.code(404).send({ code: "EXPORT_NOT_FOUND" });
   reply.header("Content-Type", "text/csv; charset=utf-8").header("Content-Disposition", `attachment; filename="tripplanner-v2-${name}.csv"`);
-  return csv(rows);
+  return reply.send(Readable2.from(file2, { objectMode: false }));
 });
 var ticking = false;
 var timeout = setInterval(() => {
