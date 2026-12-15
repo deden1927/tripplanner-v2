@@ -662,9 +662,15 @@ describe('V2 real PostgreSQL, TEST_ONLY_MOCK — no live Gemini claim', () => {
         .where('cohort_id', '=', assignment.cohort_id)
         .execute(),
     ).toContainEqual({ slot_id: assignment.slot_id });
+    // The purged slot is free again, so a later participant can take the same order.
     expect(
-      (await service.runtime.assignSynthetic(assignment.cohort_id)).assignment.slot_id,
-    ).not.toBe(assignment.slot_id);
+      await db
+        .selectFrom('assignments')
+        .select('assignment_id')
+        .where('cohort_id', '=', assignment.cohort_id)
+        .where('slot_id', '=', assignment.slot_id)
+        .execute(),
+    ).toEqual([]);
     await db
       .deleteFrom('v2_participant_identity')
       .where('participant_id', '=', duplicate.participant_id)
@@ -858,24 +864,29 @@ it('allocates exactly 30 distinct slots concurrently with balanced orders and no
   );
 });
 
-it('keeps enrolling past 30 participants by opening the next 30-slot cohort automatically', async () => {
-  const first = new ResearchService(db, root, config, testProvider(config));
+it('fills every 30-slot cohort, reuses purged slots, then opens the next cohort automatically', async () => {
+  // Its own configuration keeps this test clear of cohorts other tests leave half filled.
+  const own = configuration({
+    NODE_ENV: 'test',
+    V2_MOCK_GEMINI: 'true',
+    GEMINI_MAX_OUTPUT_TOKENS: '2047',
+  });
+  const first = new ResearchService(db, root, own, testProvider(own));
   const full = await first.createQaCohort();
-  // A second app process still pointing at the full cohort must reuse the rollover cohort.
-  const other = new ResearchService(db, root, config, testProvider(config));
-  await other.initialize();
-  expect(other.activeStudy).toBe(full.study_id);
-  const cohortOf = async (user: Awaited<ReturnType<typeof enroll>>) =>
-    (
-      await db
-        .selectFrom('sessions')
-        .select('cohort_id')
-        .where('session_id', '=', (await user.state()).session_id)
-        .executeTakeFirstOrThrow()
-    ).cohort_id;
+  // A second app process with stale memory must still fill the same cohorts.
+  const other = new ResearchService(db, root, own, testProvider(own));
+  type User = Awaited<ReturnType<typeof enroll>>;
+  const assignmentOf = async (user: User) =>
+    db
+      .selectFrom('sessions')
+      .innerJoin('assignments', 'assignments.assignment_id', 'sessions.assignment_id')
+      .select(['sessions.participant_id', 'assignments.cohort_id', 'assignments.slot_id'])
+      .where('sessions.session_id', '=', (await user.state()).session_id)
+      .executeTakeFirstOrThrow();
+  const users: User[] = [];
   for (let i = 0; i < 30; i++) {
-    const user = await enroll(first);
-    expect(await cohortOf(user)).toBe(full.cohort_id);
+    users.push(await enroll(first));
+    expect((await assignmentOf(users[i]!)).cohort_id).toBe(full.cohort_id);
   }
   const audits = async () =>
     (
@@ -887,13 +898,95 @@ it('keeps enrolling past 30 participants by opening the next 30-slot cohort auto
     ).length;
   const auditsBefore = await audits();
   const thirtyFirst = await enroll(first);
-  const next = await cohortOf(thirtyFirst);
+  const next = (await assignmentOf(thirtyFirst)).cohort_id;
   expect(next).not.toBe(full.cohort_id);
-  expect(first.activeStudy).not.toBe(full.study_id);
-  const thirtySecond = await enroll(other);
-  expect(await cohortOf(thirtySecond)).toBe(next);
-  expect(other.activeStudy).toBe(first.activeStudy);
+  expect((await assignmentOf(await enroll(other))).cohort_id).toBe(next);
   expect(await audits()).toBe(auditsBefore + 1);
+
+  // Purging a participant frees their slot; the next participant takes that same slot in the
+  // older cohort, so it ends with 30 participants and the same balanced orders.
+  const removed = await assignmentOf(users[7]!);
+  await users[7]!.command({ action: 'WITHDRAW' });
+  const deletion: Selection = {
+    category: 'participants',
+    scope: 'selected',
+    ids: [removed.participant_id],
+  };
+  await db.transaction().execute(async (tx) =>
+    applyManagement(tx, {
+      selection: deletion,
+      preview_hash: (await managementPreview(tx, deletion)).preview.hash,
+      reason: 'QA_CLEANUP',
+    }),
+  );
+  const replacement = await assignmentOf(await enroll(other));
+  expect(replacement).toMatchObject({ cohort_id: full.cohort_id, slot_id: removed.slot_id });
+  expect((await assignmentOf(await enroll(first))).cohort_id).toBe(next);
+  const orders = await db
+    .selectFrom('assignments')
+    .innerJoin('allocation_slots as slot', (j) =>
+      j.onRef('slot.cohort_id', '=', 'assignments.cohort_id').onRef('slot.slot_id', '=', 'assignments.slot_id'),
+    )
+    .select('slot.mode_order')
+    .where('assignments.cohort_id', '=', full.cohort_id)
+    .execute();
+  expect(orders).toHaveLength(30);
+  for (const order of ['ABC', 'ACB', 'BAC', 'BCA', 'CAB', 'CBA'])
+    expect(orders.filter((o) => o.mode_order === order)).toHaveLength(5);
+
+  // The researcher exports one participants file covering every cohort.
+  const exported = researchExport(await researchData(db), 'participants')!;
+  expect(exported.filter((row) => row.cohort_id === full.cohort_id)).toHaveLength(30);
+  expect(exported.filter((row) => row.cohort_id === next)).toHaveLength(3);
+  const file = csv(exported);
+  expect(file).toContain(full.cohort_id);
+  expect(file).toContain(next);
+});
+
+it('refills free slots of a cohort opened by an earlier deploy and runs those sessions on the current code', async () => {
+  const own = configuration({
+    NODE_ENV: 'test',
+    V2_MOCK_GEMINI: 'true',
+    GEMINI_MAX_OUTPUT_TOKENS: '2046',
+  });
+  const service2 = new ResearchService(db, root, own, testProvider(own));
+  const template = await service2.createQaCohort();
+  // Recreate that cohort as if an earlier deploy (other source hashes) had opened it.
+  const earlierRuntime = 'e'.repeat(64);
+  const earlier = { cohort: randomUUID(), study: randomUUID() };
+  await sql`insert into runtime_manifests (checksum, parent_manifest_checksum, allocation_checksum, content)
+    select ${earlierRuntime}, m.parent_manifest_checksum, m.allocation_checksum, m.content
+    from runtime_manifests m join runtime_cohorts c on c.runtime_manifest_checksum = m.checksum
+    where c.cohort_id = ${template.cohort_id}`.execute(db);
+  await sql`insert into runtime_cohorts (cohort_id, cohort_kind, synthetic, study_version_id, manifest_checksum,
+      runtime_manifest_checksum, allocation_checksum, seed_hex, seed_version, algorithm, permutation, policy)
+    select ${earlier.cohort}::uuid, cohort_kind, synthetic, study_version_id, manifest_checksum, ${earlierRuntime},
+      allocation_checksum, seed_hex, seed_version, algorithm, permutation, policy
+    from runtime_cohorts where cohort_id = ${template.cohort_id}`.execute(db);
+  await sql`insert into allocation_slots (cohort_id, slot_id, position, mode_order, scenario_order, probe_template)
+    select ${earlier.cohort}::uuid, slot_id, position, mode_order, scenario_order, probe_template
+    from allocation_slots where cohort_id = ${template.cohort_id}`.execute(db);
+  await sql`insert into v2_studies (study_id, cohort_id, config_hash, content, created_at)
+    select ${earlier.study}::uuid, ${earlier.cohort}::uuid, config_hash, content, '2026-01-01T00:00:00Z'
+    from v2_studies where study_id = ${template.study_id}`.execute(db);
+
+  const user = await enroll(service2);
+  const session = await db
+    .selectFrom('sessions')
+    .selectAll()
+    .where('session_id', '=', (await user.state()).session_id)
+    .executeTakeFirstOrThrow();
+  expect(session.cohort_id).toBe(earlier.cohort);
+  expect(session.runtime_manifest_checksum).not.toBe(earlierRuntime);
+  const trial = await user.start();
+  expect((await user.state()).technical_hold).toBe(false);
+  expect(
+    await db
+      .selectFrom('trials')
+      .select('runtime_manifest_checksum')
+      .where('trial_id', '=', trial)
+      .executeTakeFirstOrThrow(),
+  ).toEqual({ runtime_manifest_checksum: session.runtime_manifest_checksum });
 });
 
 it('holds a session if the inference configuration changes; original model metadata stays pinned', async () => {
