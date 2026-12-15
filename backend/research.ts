@@ -357,6 +357,11 @@ export function researchExport(
   ]
     .sort((a, b) => b.length - a.length)
     .map((n) => namePattern(n, 'giu'));
+  // One alternation (longest name first) masks every name in a single pass per string; a pass
+  // per participant name made large exports block the server for seconds.
+  const anyName = names.length
+    ? new RegExp(names.map((p) => `(?:${p.source})`).join('|'), 'giu')
+    : null;
   const inScope = (row: { data_scope: string }) =>
     scope === 'QA' ? qaScopes.some((value) => value === row.data_scope) : row.data_scope === scope;
   const visible = (row: { data_scope: string; exclusion_status: string }) =>
@@ -392,7 +397,7 @@ export function researchExport(
       typeof value === 'string' &&
       !/(?:_id|_hash|_checksum|_version|_status|^data_scope)$/.test(key)
     )
-      return named ? value : names.reduce((s, p) => s.replace(p, '[nama disamarkan]'), value);
+      return named || !anyName ? value : value.replace(anyName, '[nama disamarkan]');
     if (Array.isArray(value)) return value.map((v) => clean(v, key));
     if (value && typeof value === 'object' && !(value instanceof Date))
       return Object.fromEntries(
@@ -404,6 +409,18 @@ export function researchExport(
   };
   const selected = map[name as keyof typeof map];
   const studyIds = new Set(data.participants.filter(inScope).map((p) => p.cohort_id));
+  // Every row carries the same study configurations: clean them once and share the result.
+  const studyConfigurations = clean(
+    data.studies
+      .filter((s) => studyIds.has(s.cohort_id))
+      .map((s) => ({
+        study_id: s.study_id,
+        config_hash: s.config_hash,
+        configuration: s.content,
+      })),
+    'study_configurations',
+  );
+  const exportedAt = new Date().toISOString();
   return selected.map((row) => {
     const record = row as Record<string, unknown>;
     const participant = data.participants.find((p) => p.participant_id === record.participant_id);
@@ -423,35 +440,41 @@ export function researchExport(
             ].map((key) => [key, null]),
           )
         : {};
-    return clean({
-      ...record,
-      ...metrics,
-      ...(named && participant ? { participant_name: participant.participant_name } : {}),
-      export_scope: scope === 'QA' ? 'DEVELOPMENT_QA_ONLY' : scope,
-      exported_at: new Date().toISOString(),
-      study_configurations: data.studies
-        .filter((s) => studyIds.has(s.cohort_id))
-        .map((s) => ({
-          study_id: s.study_id,
-          config_hash: s.config_hash,
-          configuration: s.content,
-        })),
-    }) as Record<string, unknown>;
+    return {
+      ...(clean({
+        ...record,
+        ...metrics,
+        ...(named && participant ? { participant_name: participant.participant_name } : {}),
+        export_scope: scope === 'QA' ? 'DEVELOPMENT_QA_ONLY' : scope,
+        exported_at: exportedAt,
+      }) as Record<string, unknown>),
+      study_configurations: studyConfigurations,
+    } as Record<string, unknown>;
   });
 }
 export function csv(rows: Record<string, unknown>[]) {
   if (!rows.length) return '\uFEFFempty\r\n';
   const keys = [...new Set(rows.flatMap(Object.keys))];
-  const cell = (v: unknown) => {
-    let s =
-      v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+  // Rows may share one object (study_configurations); remember the last one per column so it
+  // is serialized once without keeping every row's JSON in memory.
+  const last = new Map<string, [object, string]>();
+  const json = (v: object, key: string) => {
+    const hit = last.get(key);
+    if (hit?.[0] === v) return hit[1];
+    const s = JSON.stringify(v);
+    last.set(key, [v, s]);
+    return s;
+  };
+  const cell = (v: unknown, key = '') => {
+    let s = v === null || v === undefined ? '' : typeof v === 'object' ? json(v, key) : String(v);
     if (/^[=+@\-\t\r]/.test(s)) s = "'" + s;
     return '"' + s.replaceAll('"', '""') + '"';
   };
   return (
     '\uFEFF' +
-    [keys.map(cell).join(','), ...rows.map((r) => keys.map((k) => cell(r[k])).join(','))].join(
-      '\r\n',
-    )
+    [
+      keys.map((k) => cell(k)).join(','),
+      ...rows.map((r) => keys.map((k) => cell(r[k], k)).join(',')),
+    ].join('\r\n')
   );
 }

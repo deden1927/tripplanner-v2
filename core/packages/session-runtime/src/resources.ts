@@ -69,12 +69,22 @@ export const RuntimeSourceFiles = [
   'scripts/local/supervisor.ts',
 ] as const;
 
-export async function runtimeResources(
-  root: string,
-  policy: RuntimePolicy,
-  localTreatments = false,
-) {
+// The hashed source files only change with a deploy, which starts a new process, so one result
+// per process and policy is enough. Session reads and the per-second trial expiry check call this
+// constantly, and re-reading every source file each time is slow on shared hosting.
+const loaded = new Map<string, ReturnType<typeof loadRuntimeResources>>();
+export function runtimeResources(root: string, policy: RuntimePolicy, localTreatments = false) {
   RuntimePolicySchema.parse(policy);
+  const key = `${root}\n${checksum(policy)}\n${localTreatments}`;
+  let result = loaded.get(key);
+  if (!result) {
+    result = loadRuntimeResources(root, policy, localTreatments);
+    loaded.set(key, result);
+    result.catch(() => loaded.delete(key));
+  }
+  return result;
+}
+async function loadRuntimeResources(root: string, policy: RuntimePolicy, localTreatments: boolean) {
   const raw = JSON.parse(
     await readFile(`${root}/config/allocation-n30.v2.json`, 'utf8'),
   ) as unknown;
