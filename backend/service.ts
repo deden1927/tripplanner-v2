@@ -149,6 +149,16 @@ export class ResearchService {
     this.activeStudy = study.study_id;
     return study;
   }
+  // A cohort holds 30 balanced slots. Once they are used, enrollment continues in the next
+  // cohort; the researcher picks which participants to analyse. Another app process may have
+  // opened that cohort already, so reuse the newest one before creating another.
+  private async nextCohort(fullStudyId: string) {
+    const latest = await this.openCohort(this.enrollmentConfig);
+    if (latest.study_id !== fullStudyId) return latest;
+    return this.createQaCohort(
+      'Otomatis: 30 slot gelombang sebelumnya terisi, pendaftaran berlanjut ke gelombang baru.',
+    );
+  }
   private async assertAiChangeAllowed() {
     const active = await this.db
       .selectFrom('v2_enrollments')
@@ -339,13 +349,24 @@ export class ResearchService {
       .select('study_id')
       .where('participant_id', '=', id)
       .executeTakeFirst();
-    const study = await this.db
-        .selectFrom('v2_studies')
-        .selectAll()
-        .where('study_id', '=', previous?.study_id ?? this.activeStudy)
-        .executeTakeFirstOrThrow(),
-      assigned = await this.runtime.assignSynthetic(study.cohort_id, id),
-      credential = await this.runtime.issueCredential(assigned.session_id);
+    let study = await this.db
+      .selectFrom('v2_studies')
+      .selectAll()
+      .where('study_id', '=', previous?.study_id ?? this.activeStudy)
+      .executeTakeFirstOrThrow();
+    let assigned: Awaited<ReturnType<SessionRuntime['assignSynthetic']>>;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        assigned = await this.runtime.assignSynthetic(study.cohort_id, id);
+        break;
+      } catch (error) {
+        const full =
+          error instanceof FoundationError && error.code === 'ALLOCATION_POOL_EXHAUSTED';
+        if (!full || previous || attempt >= 2) throw error;
+        study = await this.nextCohort(study.study_id);
+      }
+    }
+    const credential = await this.runtime.issueCredential(assigned.session_id);
     await this.db.transaction().execute(async (tx) => {
       await tx
         .insertInto('v2_enrollments')

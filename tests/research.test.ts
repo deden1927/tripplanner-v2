@@ -858,6 +858,44 @@ it('allocates exactly 30 distinct slots concurrently with balanced orders and no
   );
 });
 
+it('keeps enrolling past 30 participants by opening the next 30-slot cohort automatically', async () => {
+  const first = new ResearchService(db, root, config, testProvider(config));
+  const full = await first.createQaCohort();
+  // A second app process still pointing at the full cohort must reuse the rollover cohort.
+  const other = new ResearchService(db, root, config, testProvider(config));
+  await other.initialize();
+  expect(other.activeStudy).toBe(full.study_id);
+  const cohortOf = async (user: Awaited<ReturnType<typeof enroll>>) =>
+    (
+      await db
+        .selectFrom('sessions')
+        .select('cohort_id')
+        .where('session_id', '=', (await user.state()).session_id)
+        .executeTakeFirstOrThrow()
+    ).cohort_id;
+  for (let i = 0; i < 30; i++) {
+    const user = await enroll(first);
+    expect(await cohortOf(user)).toBe(full.cohort_id);
+  }
+  const audits = async () =>
+    (
+      await db
+        .selectFrom('v2_data_management_audit')
+        .select('action_id')
+        .where('disposition', '=', 'COHORT_CREATED')
+        .execute()
+    ).length;
+  const auditsBefore = await audits();
+  const thirtyFirst = await enroll(first);
+  const next = await cohortOf(thirtyFirst);
+  expect(next).not.toBe(full.cohort_id);
+  expect(first.activeStudy).not.toBe(full.study_id);
+  const thirtySecond = await enroll(other);
+  expect(await cohortOf(thirtySecond)).toBe(next);
+  expect(other.activeStudy).toBe(first.activeStudy);
+  expect(await audits()).toBe(auditsBefore + 1);
+});
+
 it('holds a session if the inference configuration changes; original model metadata stays pinned', async () => {
   const user = await enroll(),
     id = await user.start();
